@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        view.setWebChromeClient(new WebChromeClient());
         view.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
             public void onPageFinished(WebView v,String url){syncTheme();}

@@ -1,3 +1,4 @@
+import { icon, playback } from "./icons.js";
 import * as T from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 const $ = (id) => document.getElementById(id);
@@ -24,13 +25,14 @@ new ResizeObserver(() => {
     h = stage.clientHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
+  camera.zoom = Math.min(1, camera.aspect * 0.88);
   camera.updateProjectionMatrix();
   draw();
 }).observe(stage);
-const grid = new T.GridHelper(60, 60, 0x79849a, 0x79849a);
+const grid = new T.GridHelper(24, 24, 0x79849a, 0x79849a);
 grid.position.y = -1.9;
 grid.material.transparent = true;
-grid.material.opacity = 0.26;
+grid.material.opacity = 0.19;
 world.add(grid, new T.HemisphereLight(0xffffff, 0x9395d6, 1.8));
 for (const [x, y, z, c, p] of [
   [4, 6, 4, 0xfff1de, 2.7],
@@ -77,8 +79,6 @@ function make(o) {
         [0.73, 0],
         [0.69, 0.5],
         [0.53, 1],
-        [0.29, 1.42],
-        [0.01, 1.76],
       ].map(([x, y]) => new T.Vector2(x, y)),
       48,
     );
@@ -86,7 +86,7 @@ function make(o) {
     part(new T.CylinderGeometry(0.01, 0.54, 0.78, 48), o.color, 0, 1.385);
     part(new T.CylinderGeometry(0.55, 0.57, 0.09, 48), steel, 0, 0.95);
     part(new T.CylinderGeometry(0.34, 0.49, 0.35, 32), steel, 0, -1.32);
-    part(new T.ConeGeometry(0.31, 0.65, 24), "#ffb22f", 0, -1.68).rotation.x =
+    part(new T.ConeGeometry(0.32, 0.86, 24), "#ffb22f", 0, -1.85).rotation.x =
       Math.PI;
     part(new T.TorusGeometry(0.32, 0.076, 16, 48), steel, 0, 0.18, 0.696);
     part(new T.SphereGeometry(0.295, 32, 20), "#269bd5", 0, 0.18, 0.7).scale.z =
@@ -178,7 +178,25 @@ function at(o) {
     rust.sample(v, o.keys[b][i], a, b, frame, smooth),
   );
 }
+const axes = ["X", "Y", "Z"].map((label, i) => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.style.color = ["#fc737d", "#64d99e", "#6ea9ff"][i];
+  g.innerHTML =
+    '<line stroke="currentColor" stroke-width="2"/><circle r="9" fill="currentColor"/><text text-anchor="middle" y="4" font-size="11" font-weight="700" fill="#101828">' +
+    label +
+    "</text>";
+  $("axes").append(g);
+  return g;
+});
 function draw() {
+  const inverse = camera.quaternion.clone().invert();
+  axes.forEach((g, i) => {
+    const v = new T.Vector3().setComponent(i, 26).applyQuaternion(inverse);
+    g.setAttribute("transform", "translate(" + v.x + " " + -v.y + ")");
+    g.firstChild.setAttribute("x2", -v.x);
+    g.firstChild.setAttribute("y2", v.y);
+  });
+
   groups.forEach((g, i) => {
     const ptr = rust.model(...at(objects[i]));
     g.matrix.fromArray(new Float64Array(rust.memory.buffer, ptr, 16));
@@ -238,17 +256,36 @@ for (let i = 0; i < 9; i++) {
 function sync() {
   $("time").value = frame;
   $("frame").textContent = String(frame).padStart(3, "0") + " / 120";
-  $("key").textContent = current().keys[frame] ? "◆ Hapus key" : "◇ Keyframe";
+  const keyed = !!current().keys[frame];
+  $("key").innerHTML = icon("key", keyed) + (keyed ? "Hapus key" : "Keyframe");
   $("ease").textContent = smooth ? "Halus" : "Linear";
   at(current()).forEach((v, i) => {
     if (document.activeElement !== fields[i]) fields[i].value = +v.toFixed(2);
   });
 }
+for (let i = 0; i <= 120; i += 12) {
+  const label = document.createElement("span");
+  label.style.left = i / 1.2 + "%";
+  label.textContent = i;
+  $("ruler").append(label);
+}
+function jump(direction) {
+  stop();
+  const keys = Object.keys(current().keys).map(Number);
+  frame =
+    direction > 0
+      ? (keys.find((k) => k > frame) ?? 120)
+      : (keys.reverse().find((k) => k < frame) ?? 0);
+  sync();
+  draw();
+}
+$("previous").onclick = () => jump(-1);
+$("next").onclick = () => jump(1);
 function markers() {
   $("markers").replaceChildren();
   for (const k of Object.keys(current().keys)) {
     const s = document.createElement("span");
-    s.textContent = "◆";
+    s.innerHTML = icon("key", true);
     s.style.left = k / 1.2 + "%";
     $("markers").append(s);
   }
@@ -288,12 +325,12 @@ let timer;
 function stop() {
   playing = false;
   cancelAnimationFrame(timer);
-  $("play").textContent = "▶";
+  playback(false);
 }
 $("play").onclick = () => {
   if (playing) return stop();
   playing = true;
-  $("play").textContent = "Ⅱ";
+  playback(true);
   const start = performance.now() - (frame * 1000) / 24;
   function tick(t) {
     if (!playing) return;
@@ -370,6 +407,7 @@ $("home").onclick = () => {
 };
 $("grid").onclick = () => {
   grid.visible = !grid.visible;
+  $("grid").classList.toggle("on", !grid.visible);
   draw();
 };
 $("wire").onclick = () => {
@@ -408,6 +446,7 @@ function tool(i) {
 paths.forEach((d, i) => {
   const b = button("tools", "", () => tool(i));
   b.title = modes[i];
+  b.setAttribute("aria-label", modes[i]);
   b.innerHTML =
     '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="' +
     d +
@@ -434,7 +473,8 @@ canvas.addEventListener("pointermove", (e) => {
   if (!mode) return;
   const p = drag.p.slice(),
     s =
-      (camera.position.distanceTo(controls.target) * 0.69) / stage.clientHeight;
+      (camera.position.distanceTo(controls.target) * 0.69) /
+      (stage.clientHeight * camera.zoom);
   function adjust(i, v) {
     p[i] = rust.adjust(i, p[i], v);
   }

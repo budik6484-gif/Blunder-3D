@@ -15,22 +15,27 @@
       />
     </svg>
     <b>Blunder <em>3D</em></b>
-    <button id="project">Proyek ⌄</button>
-    <button id="undo" title="Urungkan">↶</button
-    ><button id="redo" title="Ulangi">↷</button>
+    <button id="project">Proyek</button>
+    <button id="undo" title="Urungkan"></button
+    ><button id="redo" title="Ulangi"></button>
     <span class="spacer"></span>
     <select id="theme" aria-label="Tema"></select>
-    <button id="add" class="primary">＋ Objek</button>
-    <button id="panel" title="Panel objek">☷</button>
+    <button id="add" class="primary">Objek</button>
+    <button id="panel" title="Panel objek"></button>
   </header>
   <main>
     <section id="stage">
       <div class="info">Perspektif <span id="selected"></span></div>
+      <svg
+        id="axes"
+        viewBox="-40 -40 80 80"
+        aria-label="Orientasi kamera"
+      ></svg>
       <nav id="tools"></nav>
       <div id="view">
-        <button id="home" title="Atur ulang kamera">⌖</button
-        ><button id="grid" title="Kisi">▦</button
-        ><button id="wire" title="Kerangka">◇</button>
+        <button id="home" title="Atur ulang kamera"></button
+        ><button id="grid" title="Kisi"></button
+        ><button id="wire" title="Kerangka"></button>
       </div>
       <div class="hint" id="hint"></div>
     </section>
@@ -48,13 +53,16 @@
   </main>
   <footer>
     <div class="row">
-      <button id="start" title="Awal">|◀</button
-      ><button class="primary" id="play">▶</button>
-      <span id="frame"></span>
+      <button id="start" title="Awal"></button
+      ><button id="previous" title="Keyframe sebelumnya"></button
+      ><button class="primary" id="play"></button
+      ><button id="next" title="Keyframe berikutnya"></button>
+      <span id="frame"></span><span id="fps">24 FPS</span>
       <span class="spacer"></span>
-      <button id="ease">Linear</button><button id="key">◆ Keyframe</button>
+      <button id="ease">Linear</button><button id="key">Keyframe</button>
     </div>
     <div id="track">
+      <div id="ruler"></div>
       <div id="markers"></div>
       <input
         type="range"
@@ -68,7 +76,7 @@
   </footer>
   <div id="overlay" hidden>
     <article>
-      <button id="close">✕</button>
+      <button id="close" title="Tutup"></button>
       <h3 id="title"></h3>
       <div id="body"></div>
     </article>

@@ -23,3 +23,11 @@ test("animated scene and validation", () => {
     -32602,
   );
 });
+
+import { readFileSync } from "node:fs";
+test("Editor uses SVG icons without emoji", () => {
+  for (const file of ["main.js", "icons.js", "index.html", "style.css"]) {
+    const src = readFileSync("web/" + file, "utf8");
+    assert.doesNotMatch(src, /\p{Extended_Pictographic}|[↶↷◆◇☷▦Ⅱ＋⌄⌖✕]/u);
+  }
+});
