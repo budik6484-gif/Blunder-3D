@@ -14,6 +14,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Check release version logic
+        shell: bash
+        run: |
+          pkg=io/github/budik6484/velarift
+          mkdir -p /tmp/vela-check/$pkg
+          cp "app/src/main/java/$pkg/Profiles.java" "/tmp/vela-check/$pkg/"
+          cat > "/tmp/vela-check/$pkg/ProfileCheck.java" <<'JAVA'
+          package io.github.budik6484.velarift;
+          public final class ProfileCheck {
+            public static void main(String[] args) {
+              if (Profiles.compare("1.10.0", "1.2.0") <= 0
+                  || Profiles.compare("1.0.0", "1.0.0") != 0
+                  || Profiles.compare("1.0.0", "2.0.0") >= 0
+                  || Profiles.sanitize(-1) != 0 || Profiles.sanitize(3) != 3) throw new AssertionError();
+              try { Profiles.compare("1.0.0-beta", "1.0.0"); throw new AssertionError(); }
+              catch (IllegalArgumentException expected) {}
+            }
+          }
+          JAVA
+          javac -d /tmp/vela-check "/tmp/vela-check/$pkg/"*.java
+          java -cp /tmp/vela-check io.github.budik6484.velarift.ProfileCheck
       - run: gradle :app:assembleDebug :app:lintDebug
       - uses: actions/upload-artifact@v4
         with:
