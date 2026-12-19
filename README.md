@@ -1,29 +1,15 @@
-# Blunder 3D
+# Velarift Game Deck
 
-Editor objek 3D dan animasi sederhana untuk Android 11+ dengan WebView terbaru dan WebGL 2. Rust menghitung transformasi dan interpolasi melalui WebAssembly. Three.js menggambar adegan. Aplikasi bekerja offline tanpa akun. Format proyek JSON khusus aplikasi, belum mendukung berkas Blender atau ekspor video.
+Launcher Android 11+ dari cabang Velarift di Blunder-3D. Proyek editor 3D lama tetap ada di `main`.
 
-## Memulai
+- Tambahkan game dari aplikasi yang bisa dibuka; ketuk untuk main, tahan untuk menghapus dari daftar.
+- Splash peluncuran biru dan audio opsional. Menu layar mengambang bisa ditarik turun atau diketuk.
+- Seimbang dan Laju menjaga notifikasi normal; Laju memakai handle lebih ringkas. Boost menyaring notifikasi prioritas, Super Boost memakai Jangan Ganggu. Ketika sesi dihentikan, aplikasi melepaskan pengaturan DND miliknya. Izin perlu diaktifkan jika ingin menggunakannya.
+- Crosshair opsional tidak menangkap sentuhan. Periksa aturan game sebelum menyalakannya.
+- YouTube menggunakan permintaan multi-window Android. Hasil freeform/split/PiP bergantung pada Android, OEM dan aplikasi. Tidak memakai root, ADB di perangkat pengguna, Accessibility Service, ataupun bypass.
+- Pembaruan: aktifkan pengecekan di Pengaturan. Rilis publik bertag `velarift-vMAJOR.MINOR.PATCH` akan memunculkan notifikasi untuk versi lebih baru. Tidak menginstal otomatis. Untuk pembaruan APK produksi, tanda tangani semua rilis dengan **key rilis yang sama**, pertahankan ID `io.github.budik6484.velarift`, dan naikkan versionCode. Jangan menimpa instalasi debug dengan rilis bertanda tangan berbeda.
+- Tidak menjanjikan FPS atau overclock: aplikasi umum tidak dapat menaikkan clock atau mengubah pengaturan internal game. Perangkat mengontrol sendiri kapan panel boleh ditampilkan.
 
-1. Unduh artefak Blunder-3D-Android-11 dari [workflow Android APK](https://github.com/budik6484-gif/Blunder-3D/actions/workflows/android.yml). Ekstrak ZIP lalu instal APK debug. Unduhan artefak GitHub memerlukan akun GitHub.
-2. Ketuk objek untuk memilihnya. Gunakan alat orbit lalu cubit untuk zoom. Alat lain menggeser, memutar, atau mengubah skala. Buka panel kanan untuk angka XYZ dan warna.
-3. Untuk membuat animasi, pilih Proyek baru. Pasang keyframe pada frame 0, pindah ke frame 120 lalu ubah rotasi Y ke 360. Setelah ada keyframe pertama, perubahan transformasi otomatis membuat keyframe di posisi waktu aktif. Putar untuk meninjau animasi pada 24 fps.
-4. Editor menyimpan satu adegan otomatis. Salin JSON melalui menu Proyek sebelum mengganti proyek atau menghapus aplikasi.
-
-## MCP
-
-Hubungkan klien Streamable HTTP ke https://blunder-3d-mcp.vercel.app/api/mcp tanpa autentikasi. Gunakan animation_demo atau create_scene. Salin JSON hasilnya ke Proyek > Impor JSON / MCP. Server tidak menyimpan proyek atau mengendalikan ponsel. Fungsi Vercel berada di api/mcp.js dan dideploy terpisah dari workflow Android.
-
-## Build
-
-Gunakan JDK 17, Gradle 8.9, Android SDK 35, Rust stabil dan Node 22.
-
-```sh
-rustup target add wasm32-unknown-unknown
-cargo test --locked
-npm ci
-npm test
-npm run build
-gradle :app:assembleDebug
-```
-
-Hasil build ada di app/build/outputs/apk/debug/app-debug.apk. APK debug dari runner berbeda dapat memiliki tanda tangan berbeda. Cadangkan JSON sebelum menghapus versi lama.
+Build dengan JDK 17, Android SDK 35 dan Gradle 8.9:
+`gradle :app:assembleDebug :app:lintDebug`.
+APK debug: `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions mengunggah APK sebagai artefak setelah build dan lint berhasil.
