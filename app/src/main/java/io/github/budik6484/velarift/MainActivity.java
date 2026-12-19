@@ -42,12 +42,24 @@ public final class MainActivity extends Activity {
     }
     private void render(){
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);
-        body=new LinearLayout(this);body.setOrientation(1);body.setPadding(dp(23),dp(18),dp(23),dp(25));scroll.addView(body);
+        LinearLayout root=new LinearLayout(this);root.setPadding(dp(22),dp(15),dp(22),dp(18));scroll.addView(root);
+        boolean wide=getResources().getConfiguration().screenWidthDp>=560;
+        root.setOrientation(wide?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
+        LinearLayout controls=new LinearLayout(this), library=new LinearLayout(this);
+        controls.setOrientation(LinearLayout.VERTICAL);library.setOrientation(LinearLayout.VERTICAL);
+        if(wide){
+            root.addView(controls,new LinearLayout.LayoutParams(0,-2,1));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1.12f);lp.setMarginStart(dp(22));root.addView(library,lp);
+        }else{
+            root.addView(controls,new LinearLayout.LayoutParams(-1,-2));
+            root.addView(library,new LinearLayout.LayoutParams(-1,-2));
+        }
+        body=controls;
         scroll.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets s=i.getInsets(WindowInsets.Type.systemBars());v.setPadding(s.left,s.top,s.right,s.bottom);return i;});
         setContentView(scroll);scroll.requestApplyInsets();
         TextView stamp=label("V   /   GAME DECK",13,ACCENT,true);stamp.setLetterSpacing(.20f);body.addView(stamp);gap(8);
         TextView hero=label("Velarift",48,INK,true);hero.setLetterSpacing(-.06f);body.addView(hero);
-        body.addView(label("Perpustakaan game dan kontrol sesi dalam satu tempat.",16,SOFT,false));gap(18);
+        body.addView(label("Game Mode ringan untuk Android 11 ke atas.",16,SOFT,false));gap(18);
         boolean overlay=Settings.canDrawOverlays(this);
         boolean dnd=getSystemService(NotificationManager.class).isNotificationPolicyAccessGranted();
         boolean notify=android.os.Build.VERSION.SDK_INT<33||checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED;
@@ -63,6 +75,8 @@ public final class MainActivity extends Activity {
         action(Profiles.NAME[mode]+"  ·  Pilih profil",v->new AlertDialog.Builder(this).setTitle("Profil sesi")
           .setSingleChoiceItems(Profiles.NAME,mode,(dialog,which)->{pref.edit().putInt("profile",which).apply();dialog.dismiss();render();}).setNegativeButton("Batal",null).show());
         body.addView(label(Profiles.DESC[mode],14,SOFT,false));gap(18);
+        body=library;
+        if(wide){body.setPadding(dp(18),dp(14),dp(18),dp(15));body.setBackground(tile(this,0xff14233a,18));}
         body.addView(label("GAME SAYA",13,ACCENT,true));
         action("+  Tambahkan game",v->pick());
         Set<String> saved=games();

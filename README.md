@@ -1,5 +1,7 @@
 # Velarift Game Deck
 
+Launcher landscape untuk HP Android 11+ dari berbagai merek, termasuk yang tidak punya Game Mode bawaan. Orientasi game tetap mengikuti aplikasi masing-masing.
+
 Launcher Android 11+ dari cabang Velarift di Blunder-3D. Proyek editor 3D lama tetap ada di `main`.
 
 - Tambahkan game dari aplikasi yang bisa dibuka; ketuk untuk main, tahan untuk menghapus dari daftar.
