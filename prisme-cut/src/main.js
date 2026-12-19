@@ -1,5 +1,7 @@
 import {shell} from "./ui.js";
 import "./style.css";
+import "./connect.css";
+import {connectStudio} from "./connect.js";
 import {defaultPlan,normalizePlan} from "../lib/plan.js";
 import {painter} from "./render.js";
 import {exportVideo,exportMp3,audioContext} from "./media.js";
@@ -132,4 +134,17 @@ $("ask").onclick=async()=>{
   }catch(e){notify(e instanceof SyntaxError?"Endpoint AI belum tersedia. Buka versi Vercel.":e.message);}finally{aiBusy=false;syncButtons();}
   if(auto)await exportFile("video",true,warmed);else if(warmed)await warmed.close().catch(()=>{});
 };
+const connect=connectStudio({
+ read:()=>project,
+ getProject:id=>tx("readonly",s=>s.get(id)),
+ selectProject:open,
+ apply:async(edit)=>{
+  if(active||aiBusy)throw Error("Tunggu proses edit atau render yang sedang jalan.");
+  if(!project||project.id!==edit.id||Math.abs(project.duration-edit.length)>.03)throw Error("Proyek atau durasi sudah berubah.");
+  pause();remember();clearResult();previewLayers=undefined;project.plan=normalizePlan(edit.plan,project.duration);controls();seek(line().in);await save();
+  notify("Edit dari AI Connect diterapkan. Pilih Render video untuk menyimpan hasil.");
+ }
+});
+["connect-home","connect-slab","connect-editor","connect-panel"].forEach(id=>{const launch=$(id);if(launch)launch.onclick=()=>connect.show();});
 list();
+void connect.importLink();

@@ -8,3 +8,7 @@ Editor 9:16 nyata, bukan mode demo. Impor klip dari perangkat atau mulai kanvas 
 - Vercel: build dari folder prisme-cut. Endpoint /api/ai meminta model membuat tool call, lalu mengirimnya melalui MCP Streamable HTTP ke /api/mcp. Tool compose_portrait_video memvalidasi perubahan timeline. Klien menerapkan hasil dan merender. Ini menyusun motion dan mengedit klip, bukan membuat rekaman fotorealistik atau memahami isi klip.
 - AI Gateway: masukkan key milik sendiri di editor. Tidak disimpan. Penggunaan mengikuti kuota key. AI memahami instruksi teks dan metadata timeline, bukan audio atau gambar dari klip.
 - APK debug ditujukan untuk tes dan bukan rilis Play Store.
+## Custom MCP untuk website AI
+1. Tempel https://prisme-cut-studio.vercel.app/api/mcp di AI client dengan remote MCP Streamable HTTP. Tidak perlu API key atau sign-in untuk server ini; situs AI tetap memakai akun dan kuotanya sendiri.
+2. Di proyek Prisme Cut pilih AI Connect → Salin instruksi proyek. Tempel ke chat AI dan tulis permintaan.
+3. AI memanggil prepare_edit_handoff dan memberikan link/kode PCUT1. Buka link di browser tempat proyek dibuat, atau tempel kodenya di AI Connect dalam APK. Pratinjau tersedia sebelum menerapkan. File sumber tidak diunggah. Gunakan proyek asal, karena penyimpanan tiap browser dan APK terpisah.

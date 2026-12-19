@@ -1,0 +1,23 @@
+/* CONNECT STUDIO */
+:root{--glass:#232332;--edge:#363649;--brand:#d9f588}
+.top .connect-nav{display:flex;align-items:center;gap:8px}
+.connect-launch{background:var(--brand);color:#22290f;border-color:var(--brand);font-weight:760;padding:0 15px}
+.editorhead .connect-launch{min-height:38px;font-size:12px;padding:0 10px}
+.aislab{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:14px 0 17px;border:1px solid #484153;background:linear-gradient(120deg,#282335,#20202a);border-radius:18px;padding:14px 18px}
+.aislab strong{display:block;margin-bottom:3px}.aislab p{color:#bcbbd1;font-size:12px;margin:0}.aislab button{flex:none}
+.ai details summary{padding:5px 0 11px;color:var(--ink);cursor:pointer}.ai details small{color:var(--dim)}
+.connect-dialog{width:min(570px,calc(100% - 22px));max-height:min(88dvh,840px);position:fixed;margin:auto;padding:clamp(17px,4vw,30px);border:1px solid #4c455e;background:linear-gradient(145deg,#282234 0,#181821 50%);color:var(--ink);border-radius:22px;box-shadow:0 24px 120px #000a;overscroll-behavior:contain}
+.connect-dialog::backdrop{background:#06060db8;backdrop-filter:blur(4px)}
+.connect-close{position:absolute;top:10px;right:10px}.connect-close button{font-size:20px;min-height:35px;padding-inline:12px}
+.connect-dialog h2{font-weight:835;line-height:.94;letter-spacing:-.055em;margin:12px 0;font-size:clamp(36px,8vw,59px)}
+.connect-dialog h2 em{color:var(--brand);font-style:normal}.connect-intro{font-size:13px;color:#c6c3d6;margin:12px 0 18px}
+.connect-step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid #41394e}
+.stepnum{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;font:10px ui-monospace,monospace;background:#3e3153;color:#e1caff}
+.connect-step h3{font-size:15px;margin:4px 0 8px}.connect-step p,.connect-step small{font-size:12px;color:#c9c6d7;margin:3px 0 9px;line-height:1.45}
+.connect-step small{display:block;margin-top:8px}.connect-step label{margin-top:0}.connect-step textarea{resize:vertical}
+.connect-step input{font:12px ui-monospace,monospace;color:#e4f7b4}
+.connect-actions{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.connect-actions a{font-size:13px}
+.connect-review{padding:10px;margin:10px 0;border:1px solid #6c7a42;background:#292e21;border-radius:9px}
+.connect-review ul{padding-left:19px;margin:3px 0;color:#e1ddd9;font-size:12px}
+#connect-status{color:#d9f588;font-size:12px;margin:6px 0 0;min-height:1em}
+@media(max-width:480px){.top .pill{display:none}.aislab{padding-inline:13px}.aislab strong{font-size:14px}.editorhead{gap:5px}.editorhead .quiet,.editorhead .connect-launch{padding-inline:8px}.connect-dialog{border-radius:15px;padding:16px}}

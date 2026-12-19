@@ -4,7 +4,7 @@ import {normalizePlan} from "../lib/plan.js";
 const json=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const toolName="compose_portrait_video";
 const gateway="https://ai-gateway.vercel.sh/v1/chat/completions";
-const mcpURL="https://prisme-cut-studio.vercel.app/api/mcp";
+import {MCP_URL as mcpURL} from "../lib/handoff.js";
 async function handler(req){
   if(req.method!=="POST") return json({error:"Gunakan POST."},405);
   const key=(req.headers.get("authorization")||"").match(/^Bearer ([\w.-]{16,350})$/)?.[1];
