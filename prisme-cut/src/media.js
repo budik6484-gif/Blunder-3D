@@ -1,18 +1,18 @@
-const audioContext=()=>new (window.AudioContext||window.webkitAudioContext)();
+export const audioContext=()=>new (window.AudioContext||window.webkitAudioContext)();
 const listen=(node,event,signal,timeout=8000)=>new Promise((ok,no)=>{
   if(signal?.aborted){no(signal.reason);return;}
   const clear=()=>{clearTimeout(timer);node.removeEventListener(event,done);node.removeEventListener("error",fail);signal?.removeEventListener("abort",stop);};
   const done=()=>{clear();ok();},fail=()=>{clear();no(Error("Media tidak dapat dibaca."));},stop=()=>{clear();no(signal.reason);};
   const timer=setTimeout(fail,timeout);node.addEventListener(event,done,{once:true});node.addEventListener("error",fail,{once:true});signal?.addEventListener("abort",stop,{once:true});
 });
-export async function exportVideo({file,plan,demo,canvas,draw,signal,onProgress,recordingStart}){
+export async function exportVideo({file,plan,demo,canvas,draw,signal,onProgress,recordingStart,warmed}){
   if(!window.MediaRecorder||!canvas.captureStream)throw Error("Browser ini belum mendukung render video.");
   const interval=plan.out-plan.in;if(interval<=0||interval>120)throw Error("Pilih segmen video sepanjang 0,2–120 detik.");
   const mime=["video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
   if(!mime) throw Error("Format rekaman tidak didukung browser ini.");
   let v,src,ac,combined,capture,rec;
   try{
-    if(file){ac=audioContext();await ac.resume();v=document.createElement("video");v.playsInline=true;v.preload="auto";src=URL.createObjectURL(file);v.src=src;if(v.readyState<2)await listen(v,"loadeddata",signal);if(plan.in>0){v.currentTime=plan.in;await listen(v,"seeked",signal);}
+    if(file){ac=warmed||audioContext();if(ac.state!=="running")await Promise.race([ac.resume(),new Promise((_,no)=>setTimeout(()=>no(Error("Browser belum mengizinkan audio. Ketuk Render video untuk melanjutkan.")),2500))]);v=document.createElement("video");v.playsInline=true;v.preload="auto";src=URL.createObjectURL(file);v.src=src;if(v.readyState<2)await listen(v,"loadeddata",signal);if(plan.in>0){v.currentTime=plan.in;await listen(v,"seeked",signal);}
     }
     draw(v,plan,plan.in,demo);capture=canvas.captureStream(30);combined=new MediaStream(capture.getVideoTracks());
     if(v){const node=ac.createMediaElementSource(v),gain=ac.createGain(),out=ac.createMediaStreamDestination();gain.gain.value=plan.volume;node.connect(gain).connect(out);out.stream.getAudioTracks().forEach(track=>combined.addTrack(track));}

@@ -1,12 +1,10 @@
-# Prisme Cut
+# Prisme Cut 0.2
 
-Editor web 9:16 dalam folder prisme-cut. Video ditambahkan dari perangkat dan disimpan di IndexedDB pada browser yang sama; tidak dikirim ke Vercel. Ekspor video adalah MP4 jika encoder browser mendukung, WebM jika tidak. Ekspor MP3 hanya berisi audio dari potongan yang dipilih. Motion memakai Three.js, dengan cadangan 2D kalau WebGL tidak tersedia.
+Editor 9:16 nyata, bukan mode demo. Impor klip dari perangkat atau mulai kanvas motion kosong. Ada lapisan teks, bentuk, stiker dan efek Three.js dengan durasi, urutan, animasi, ukuran, rotasi, warna dan opasitas. Render di perangkat; video sumber tidak dikirim ke Vercel. Ekspor MP4 atau WebM tergantung browser, MP3 untuk audio. Satu klip sumber per proyek; video maksimum 120 MB dan 120 detik per render. Proyek web dan APK tersimpan lokal secara terpisah.
 
-## Menjalankan
-
-- npm ci && npm run dev untuk editor lokal. npm test && npm run build untuk memeriksa build.
-- Di Vercel: pilih root directory prisme-cut dan framework Vite. Deploy branch prisme/video-editor. Untuk mencoba fungsi lokal gunakan Vercel CLI, bukan server Vite murni.
-- MCP Streamable HTTP: /api/mcp. Tool validate_portrait_edit hanya memvalidasi data timeline, tidak membaca atau menulis file.
-- /api/ai mengirim perintah teks, durasi, dan pengaturan edit ke Vercel AI Gateway. Masukkan API key sendiri pada antarmuka; key tidak ditulis ke disk atau disimpan di browser. Model bawaan openai/gpt-4.1-mini. Operator bisa mengganti model lewat PRISME_AI_MODEL. Kuota ditanggung pemilik key.
-- Video: satu klip sumber per proyek, sampai 120 MB. Render maksimal 120 detik per ekspor, di tab aktif; file MP3 memerlukan sumber dengan trek audio dan ukuran maksimal 65 MB.
-- Pilih Coba demo untuk melihat motion tanpa video sumber. Demo sengaja tidak punya audio.
+- Website: https://prisme-cut-studio.vercel.app
+- Aplikasi Android 11+: folder prisme-android, melalui GitHub Actions. APK memakai editor WebView dan harus tersambung internet untuk membuka studio. Android System WebView yang mutakhir disarankan.
+- npm ci && npm run dev; npm test && npm run build.
+- Vercel: build dari folder prisme-cut. Endpoint /api/ai meminta model membuat tool call, lalu mengirimnya melalui MCP Streamable HTTP ke /api/mcp. Tool compose_portrait_video memvalidasi perubahan timeline. Klien menerapkan hasil dan merender. Ini menyusun motion dan mengedit klip, bukan membuat rekaman fotorealistik atau memahami isi klip.
+- AI Gateway: masukkan key milik sendiri di editor. Tidak disimpan. Penggunaan mengikuti kuota key. AI memahami instruksi teks dan metadata timeline, bukan audio atau gambar dari klip.
+- APK debug ditujukan untuk tes dan bukan rilis Play Store.
