@@ -1,6 +1,9 @@
 import {shell} from "./ui.js";
 import "./style.css";
 import "./connect.css";
+import "./studio-v2.css";
+import {assetPanel} from "./assets-panel.js";
+import {fileName,typeFor,FILE_LIMIT} from "../lib/assets.js";
 import {connectStudio} from "./connect.js";
 import {defaultPlan,normalizePlan} from "../lib/plan.js";
 import {painter} from "./render.js";
@@ -8,11 +11,50 @@ import {exportVideo,exportMp3,audioContext} from "./media.js";
 import {layersUI} from "./layers.js";
 import {saveInApp} from "./native.js";
 document.querySelector("#app").innerHTML=shell;
-const $=id=>document.getElementById(id), vid=document.createElement("video"), draw=painter($("preview"));
+const $=id=>document.getElementById(id), vid=document.createElement("video"), images=new Map(), draw=painter($("preview"),id=>images.get(id)?.image);
 vid.preload="auto";vid.playsInline=true;
 let project=null,sourceURL,outputURL,active=null,aiBusy=false,t=0,playing=false,last=0,cache=[];
 const keys=Object.keys(defaultPlan).filter(k=>k!=="elements");
 let undoStack=[],redoStack=[],previewLayers;
+const assets=assetPanel($("assets-panel"),{read:()=>project,add:addAssets,remove:removeAsset,
+ applyVideo:it=>useClip(it.file),addImage,download:saveAsset,alert:mediaStatus});
+function mediaStatus(msg){const box=$("media-status");if(box)box.textContent=msg;notify(msg);}
+function assetImages(){
+ const wanted=(project?.assets||[]).filter(it=>it.mime.startsWith("image/"));
+ for(const [id,value] of images)if(!wanted.some(a=>a.id===id)){URL.revokeObjectURL(value.src);images.delete(id);}
+ for(const it of wanted)if(!images.has(it.id)){
+  const image=new Image(),src=URL.createObjectURL(it.file);
+  images.set(it.id,{image,src});image.onload=()=>{if(project&&!active)paint();};image.src=src;
+ }
+}
+async function addAssets(files){
+ if(!project||active||aiBusy)throw Error("Buka proyek dan tunggu render selesai.");
+ const old=project.assets||[], total=old.reduce((n,it)=>n+it.file.size,0);
+ if(files.length+old.length>20)throw Error("Maksimal 20 aset per proyek.");
+ let batch=0;
+ const next=files.map(file=>{
+  const mime=typeFor(file);if(!mime)throw Error("Format aset tidak didukung: "+file.name);
+  batch+=file.size;if(!file.size||total+batch>FILE_LIMIT)throw Error("Total aset per proyek maksimal 120 MB.");
+  const name=fileName(file.name,mime);return {id:crypto.randomUUID(),mime,name,file:new File([file],name,{type:mime})};
+ });
+ project.assets=[...old,...next];assets.render();assetImages();await save();mediaStatus(next.length+" aset ditambahkan.");
+}
+async function removeAsset(asset){
+ if(!project||active||aiBusy||!confirm("Hapus aset ini dari proyek?"))return;
+ project.assets=(project.assets||[]).filter(a=>a.id!==asset.id);assetImages();
+ if(line().elements.some(o=>o.assetId===asset.id))setLayers(line().elements.filter(o=>o.assetId!==asset.id));
+ assets.render();await save();paint();
+}
+function addImage(asset){
+ if(!project?.duration){mediaStatus("Pilih klip atau buat kanvas motion sebelum menambah lapisan.");return;}
+ if(line().elements.length>=20){mediaStatus("Maksimal 20 lapisan.");return;}
+ const start=Math.min(t,Math.max(0,line().out-.2));setLayers([...line().elements,{type:"image",assetId:asset.id,x:.5,y:.5,start,end:Math.min(line().out,start+4)}]);mediaStatus("Lapisan gambar ditambahkan.");
+}
+async function saveAsset(asset){
+ try{if(await saveInApp(asset.file,asset.name)){mediaStatus("Aset tersimpan di Unduhan/Prisme Cut.");return;}
+ const href=URL.createObjectURL(asset.file),a=document.createElement("a");a.href=href;a.download=asset.name;a.click();setTimeout(()=>URL.revokeObjectURL(href),15000);
+ }catch(e){mediaStatus(e.message);}
+}
 const layers=layersUI($("layers-panel"),()=>({plan:line(),duration:project?.duration||0,time:t}),next=>setLayers(next),next=>{previewLayers=next;paint();},()=>history(-1),()=>history(1));
 function syncLayers(){if(project)layers.refresh({locked:!!active||aiBusy,history:{undo:undoStack.length>0,redo:redoStack.length>0}});}
 function remember(){undoStack.push(structuredClone(line()));if(undoStack.length>25)undoStack.shift();redoStack=[];}
@@ -47,6 +89,7 @@ function syncButtons(){
   $("mp3").disabled=busy||!project?.file;
   $("cancel").hidden=!active;
   syncLayers();
+  assets.render(busy);
 }
 function clearResult(){if(outputURL){URL.revokeObjectURL(outputURL);outputURL=null;}$("result").replaceChildren();}
 function pause(){playing=false;vid.pause();$("play").textContent="▶";}
@@ -56,7 +99,7 @@ function frame(now){if(project&&!$("editor").hidden&&!active){if(playing){t=proj
 requestAnimationFrame(frame);vid.addEventListener("seeked",()=>{if(!active&&project)paint();});vid.addEventListener("loadeddata",()=>{if(!active&&project)paint();});
 function open(p){
   pause();clearResult();if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;vid.removeAttribute("src");vid.load();
-  project={...p,plan:normalizePlan(p.plan,p.duration)};p=project;undoStack=[];redoStack=[];previewLayers=undefined;t=p.plan.in;$("home").hidden=true;$("editor").hidden=false;$("prompt").value="";notify("");
+  project={...p,plan:normalizePlan(p.plan,p.duration),assets:p.assets||[]};assetImages();p=project;undoStack=[];redoStack=[];previewLayers=undefined;t=p.plan.in;$("home").hidden=true;$("editor").hidden=false;$("prompt").value="";notify("");
   if(p.file){sourceURL=URL.createObjectURL(p.file);vid.src=sourceURL;vid.addEventListener("loadedmetadata",()=>{if(project===p)seek(p.plan.in);},{once:true});}
   controls();paint();
 }
@@ -72,9 +115,12 @@ function create(blank=false){
   open(p);save();if(!blank)$("file").click();
 }
 $("new").onclick=()=>create();$("demo").onclick=()=>create(true);$("pick").onclick=()=>$("file").click();
-$("back").onclick=async()=>{pause();clearResult();$("key").value="";await save();project=null;vid.removeAttribute("src");vid.load();if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;$("editor").hidden=true;$("home").hidden=false;await list();};
+$("back").onclick=async()=>{pause();clearResult();$("key").value="";await save();project=null;assetImages();vid.removeAttribute("src");vid.load();if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;$("editor").hidden=true;$("home").hidden=false;await list();};
 $("file").onchange=async()=>{
-  const file=$("file").files[0];$("file").value="";if(!file||!project)return;
+  const file=$("file").files[0];$("file").value="";if(file)await useClip(file);
+};
+async function useClip(file){
+  if(!file||!project||active||aiBusy)return;
   const original=project;
   if(file.size>120*1024*1024){notify("Batas file versi ini 120 MB.");return;}
   const probe=document.createElement("video"), url=URL.createObjectURL(file);probe.preload="metadata";
@@ -138,6 +184,7 @@ const connect=connectStudio({
  read:()=>project,
  getProject:id=>tx("readonly",s=>s.get(id)),
  selectProject:open,
+ openAssets:()=>assets.open(),
  apply:async(edit)=>{
   if(active||aiBusy)throw Error("Tunggu proses edit atau render yang sedang jalan.");
   if(!project||project.id!==edit.id||Math.abs(project.duration-edit.length)>.03)throw Error("Proyek atau durasi sudah berubah.");

@@ -13,11 +13,12 @@ const template=
 '<div class="connect-step"><span class="stepnum">03</span><div><h3>Impor hasil AI</h3><p>Buka tautan hasil di browser proyek asal, atau tempel kodenya di sini, termasuk dari APK.</p>'+
 '<label>Tautan hasil atau kode PCUT1<textarea rows="2" maxlength="23000" id="connect-import" placeholder="Tempel kode atau tautan dari AI…"></textarea></label>'+
 '<button type="button" id="connect-inspect" class="quiet">Tinjau perubahan</button><div id="connect-preview" class="connect-review" hidden></div>'+
-'<button type="button" id="connect-apply" class="primary" hidden>Terapkan ke proyek</button></div></div>'+
+'<button type="button" id="connect-apply" class="primary" hidden>Terapkan ke proyek</button><button type="button" id="connect-asset" class="quiet">Impor aset (PCAS1)</button></div></div>'+
 '<p id="connect-status" role="status" aria-live="polite"></p>';
-export function connectStudio({read,getProject,selectProject,apply}){
+export function connectStudio({read,getProject,selectProject,apply,openAssets}){
  const dlg=make("dialog","connect-dialog");dlg.setAttribute("aria-labelledby","connect-title");dlg.innerHTML=template;document.body.append(dlg);
  const $=id=>dlg.querySelector("#"+id);
+ $("connect-asset").onclick=()=>{if(!read()){status("Buka proyek asal dulu untuk menerima aset.");return;}dlg.close();openAssets?.();};
  const entry=$("connect-import"),result=$("connect-preview"),applyBtn=$("connect-apply"),prompt=$("connect-prompt");
  const reviewCode=()=>{result.hidden=true;applyBtn.hidden=true;candidate=null;};
  let candidate=null, generation=0;

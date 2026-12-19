@@ -22,10 +22,10 @@ jobs:
       - name: Build Android 11+ APK
         run: gradle -p prisme-android :app:assembleDebug
       - name: Stage APK
-        run: cp prisme-android/app/build/outputs/apk/debug/app-debug.apk Prisme-Cut-0.2.0.apk
+        run: cp prisme-android/app/build/outputs/apk/debug/app-debug.apk Prisme-Cut-2.0.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Prisme-Cut-0.2.0-Android
-          path: Prisme-Cut-0.2.0.apk
+          name: Prisme-Cut-2.0.0-Android
+          path: Prisme-Cut-2.0.0.apk
           if-no-files-found: error
           retention-days: 14

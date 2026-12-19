@@ -1,0 +1,16 @@
+/* Consistent SVG viewport centering, independent of font baselines. */
+.prisme-logo,.asset-icon,.asset-actions button svg{display:inline-grid;place-items:center;flex:0 0 auto}
+.prisme-logo{width:30px;height:30px;border-radius:10px;background:#39304b;color:#e7d6ff}
+.prisme-logo svg,.asset-icon svg,.asset-actions button svg{display:block;width:19px;height:19px;transform:none}
+.brand{display:inline-flex;align-items:center;gap:8px;line-height:1.15}
+.panel.assets{background:linear-gradient(160deg,#242331,#1a1a25);border-color:#3f3b50}
+.asset-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.asset-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:0 8px;font-size:11px}
+.asset-actions button svg{width:14px;height:14px}
+.asset-icon{width:36px;height:36px;background:#3a3150;color:#d9c4ff;border-radius:10px}
+.asset-gallery{display:grid;gap:6px;margin:10px 0 0}
+.asset-card{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px 9px;align-items:center;background:#191925;border:1px solid #39374a;border-radius:11px;padding:7px}
+.asset-card .asset-actions{grid-column:2}.asset-info{min-width:0}.asset-info strong,.asset-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asset-info strong{font-size:12px}.asset-info small{font-size:10px;color:var(--dim);margin-top:2px}
+.asset-import{margin:8px 0}.asset-import summary{cursor:pointer;font-size:13px;color:#e1cef7;padding:8px 0}
+.asset-review{margin-top:6px;overflow-wrap:anywhere}
+

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 const mixes={natural:"none",cinema:"contrast(1.13) saturate(.83)",mono:"grayscale(1) contrast(1.13)",warm:"sepia(.25) saturate(1.3)"};
-export function painter(canvas){
+export function painter(canvas,readImage=()=>null){
   const g=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
   let r,scene,camera,group;
   function overlay(t,e,color){
@@ -42,7 +42,9 @@ export function painter(canvas){
       const zoom=layer.size*(layer.motion==="pop"?.45+.55*enter:1);
       g.save();g.globalAlpha=layer.opacity*alpha;g.translate(x,y);g.rotate(layer.rotation*Math.PI/180);g.scale(zoom,zoom);
       g.fillStyle=layer.color;g.strokeStyle=layer.color;
-      if(layer.type==="shape"){
+      if(layer.type==="image"){
+        const img=readImage(layer.assetId);if(img?.complete&&img.naturalWidth){const scale=Math.min(260/img.naturalWidth,240/img.naturalHeight);const iw=img.naturalWidth*scale,ih=img.naturalHeight*scale;g.drawImage(img,-iw/2,-ih/2,iw,ih);}
+      }else if(layer.type==="shape"){
         if(layer.shape==="circle"){g.beginPath();g.arc(0,0,70,0,Math.PI*2);g.fill();}
         else if(layer.shape==="bar")g.fillRect(-105,-8,210,16);
         else{g.beginPath();g.roundRect(-90,-61,180,122,15);g.fill();}

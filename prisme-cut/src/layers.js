@@ -1,6 +1,6 @@
 import {marks,shapes,moves,palette,normalizeElements} from "../lib/plan.js";
-const catalog={text:"Teks",shape:"Bentuk",sticker:"Stiker",motion:"Motion 3D"};
-const icons={text:"T",shape:"◼",sticker:"★",motion:"◉"};
+const catalog={text:"Teks",shape:"Bentuk",sticker:"Stiker",motion:"Motion 3D",image:"Gambar"};
+const icons={text:"T",shape:"◼",sticker:"★",motion:"◉",image:"▧"};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
 export function layersUI(root,read,commit,preview,undo,redo){
  let chosen=0;let history={undo:false,redo:false};let locked=false;
@@ -10,7 +10,7 @@ export function layersUI(root,read,commit,preview,undo,redo){
   root.replaceChildren();const head=el("div","subheading"),title=el("h2","","Elemen video");head.append(title,el("span","","LAPISAN · "+items.length));root.append(head);
   const toolbar=el("div","layer-buttons");root.append(toolbar);
   function button(parent,label,action,disabled=false){const b=el("button","quiet",label);b.type="button";b.disabled=locked||disabled;b.onclick=action;parent.append(b);return b;}
-  for(const type of Object.keys(catalog))button(toolbar,icons[type]+" "+catalog[type],()=>{
+  for(const type of Object.keys(catalog).filter(x=>x!=="image"))button(toolbar,icons[type]+" "+catalog[type],()=>{
    if(!duration)return;const start=Math.min(Math.max(0,time),Math.max(0,plan.out-.4));const end=Math.min(plan.out,start+4);
    const item={type,text:type==="text"?"Judul baru":"",x:.5,y:type==="text"?.72:.46,start,end,color:"#d9f588"};
    chosen=items.length;commit([...items,item]);

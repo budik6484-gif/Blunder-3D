@@ -52,7 +52,11 @@ public final class MainActivity extends Activity {
       if(picker!=null)picker.onReceiveValue(null);
       picker=reply;
       Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-      i.setType("video/*");i.addCategory(Intent.CATEGORY_OPENABLE);
+      String[] allowed=params.getAcceptTypes();
+      boolean singleVideo=allowed!=null&&allowed.length==1&&"video/*".equals(allowed[0]);
+      i.setType(singleVideo?"video/*":"*/*");i.addCategory(Intent.CATEGORY_OPENABLE);
+      if(!singleVideo)i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"video/*","image/png","image/jpeg","image/webp","image/gif","audio/*","application/pdf","application/json","text/plain","text/vtt"});
+      i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,params.getMode()==FileChooserParams.MODE_OPEN_MULTIPLE);
       try{startActivityForResult(i,PICK);}catch(ActivityNotFoundException e){picker.onReceiveValue(null);picker=null;}
       return true;
     }
@@ -70,8 +74,13 @@ public final class MainActivity extends Activity {
  @Override protected void onActivityResult(int code,int result,Intent intent){
   super.onActivityResult(code,result,intent);
   if(code!=PICK||picker==null)return;
-  Uri u=result==RESULT_OK&&intent!=null?intent.getData():null;
-  picker.onReceiveValue(u!=null&&"content".equals(u.getScheme())?new Uri[]{u}:null);picker=null;
+  java.util.ArrayList<Uri> items=new java.util.ArrayList<>();
+  if(result==RESULT_OK&&intent!=null){
+   if(intent.getClipData()!=null){for(int i=0;i<Math.min(8,intent.getClipData().getItemCount());i++){
+     Uri u=intent.getClipData().getItemAt(i).getUri();if(u!=null&&"content".equals(u.getScheme()))items.add(u);
+   }}else{Uri u=intent.getData();if(u!=null&&"content".equals(u.getScheme()))items.add(u);}
+  }
+  picker.onReceiveValue(items.isEmpty()?null:items.toArray(new Uri[0]));picker=null;
  }
  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);web.saveState(state);}
  @Override public void onBackPressed(){

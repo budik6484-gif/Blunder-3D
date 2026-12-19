@@ -31,5 +31,5 @@ export function readHandoff(input){
 }
 export function promptForAI(project){
  const context={id:projectId(project.id),length:duration(project.duration),current:normalizePlan(project.plan,project.duration)};
- return "Pakai server MCP Prisme Cut. Panggil tool prepare_edit_handoff dengan data proyek berikut sebagai id, length, dan current. Ubah hanya bidang yang diminta lewat parameter changes. Elemen adalah daftar lengkap jika diubah; pertahankan elemen lain. Setelah tool berhasil, berikan tautan hasil dan kode PCUT1 lengkap, jangan ditulis ulang atau dipotong. Video asli tidak dikirim.\n\nKonteks proyek: "+JSON.stringify(context)+"\n\nInstruksi edit: ";
+ return "Pakai server MCP Prisme Cut. Panggil tool prepare_edit_handoff dengan data proyek berikut sebagai id, length, dan current. Ubah hanya bidang yang diminta lewat parameter changes. Elemen adalah daftar lengkap jika diubah; pertahankan elemen lain. Setelah tool berhasil, berikan tautan hasil dan kode PCUT1 lengkap, jangan ditulis ulang atau dipotong. Untuk mengirim file baru, panggil upload_project_asset dengan id proyek yang sama dan kembalikan kode PCAS1 utuh. Video asli tidak dikirim.\n\nKonteks proyek: "+JSON.stringify(context)+"\n\nInstruksi edit: ";
 }
