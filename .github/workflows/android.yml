@@ -49,7 +49,7 @@ jobs:
         run: echo "::warning::Lint did not complete; inspect its log separately."
   launch-test:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 14
     steps:
       - uses: actions/download-artifact@v4
@@ -61,6 +61,10 @@ jobs:
           test -e /dev/kvm || { echo "Runner has no KVM"; exit 1; }
           sudo chown "$(id -u):$(id -g)" /dev/kvm
           image='system-images;android-30;google_apis;x86_64'
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdk_bin="$(find -L "$sdk_root/cmdline-tools" -name sdkmanager -print | sort -V | tail -n 1)"
+          test -n "$sdk_bin"
+          export PATH="$(dirname "$sdk_bin"):$sdk_root/platform-tools:$sdk_root/emulator:$PATH"
           sdkmanager "platform-tools" "emulator" "$image"
           echo no | avdmanager create avd -n velarift_ci -k "$image" -f
           emulator -avd velarift_ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/velarift-emulator.log" 2>&1 &
