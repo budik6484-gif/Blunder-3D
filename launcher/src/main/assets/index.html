@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; img-src 'self'">
+<title>Luma</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="icons.js"></script>
+<script defer src="main.js"></script>
+</head>
+<body>
+<div class="wall"></div>
+<main id="home">
+  <button id="hero" data-go="settings" aria-label="Atur jam dan tampilan">
+    <span class="date"></span>
+    <span class="time"></span>
+    <span id="info"><span id="greeting"></span><span id="battery"></span></span>
+  </button>
+  <div id="space"></div>
+  <div id="tray">
+    <div id="favorites" class="grid"></div>
+    <button id="search" data-go="drawer"><i data-icon="search"></i>Cari aplikasi</button>
+    <div id="dock" class="grid"></div>
+  </div>
+</main>
+<section id="drawer" hidden>
+  <header><h1>Aplikasi</h1><button class="round" aria-label="Pengaturan Luma" data-go="settings"><i data-icon="tune"></i></button><button class="round" aria-label="Tutup" data-go="home"><i data-icon="close"></i></button></header>
+  <label class="field"><i data-icon="search"></i><input id="query" type="search" autocomplete="off" placeholder="Cari aplikasi" aria-label="Cari aplikasi"></label>
+  <p id="hint">Tekan lama untuk menyematkan aplikasi</p>
+  <div id="results" class="grid"></div>
+  <p id="empty" hidden>Aplikasi tidak ditemukan</p>
+</section>
+<section id="settings" hidden>
+  <header><h1>Atur Luma</h1><button class="round" aria-label="Tutup" data-go="home"><i data-icon="close"></i></button></header>
+  <div class="group">
+    <button class="row" id="default" data-action="home"><i data-icon="home"></i><span>Launcher default<small id="role"></small></span><i data-icon="right"></i></button>
+  </div>
+  <h2>Wallpaper</h2>
+  <div id="themes">
+    <button data-wall="senja"><span>Senja</span></button>
+    <button data-wall="aurora"><span>Aurora</span></button>
+    <button data-wall="sutra"><span>Sutra</span></button>
+  </div>
+  <h2>Gaya jam</h2>
+  <div id="faces">
+    <button aria-label="Tebal" data-face="bold">09:41</button>
+    <button aria-label="Tipis" data-face="light">09:41</button>
+    <button aria-label="Klasik" data-face="serif">09:41</button>
+  </div>
+  <div class="group">
+    <button class="row" data-toggle="h12"><i data-icon="clock"></i><span>Format 12 jam</span></button>
+    <button class="row" data-go="lock"><i data-icon="lock"></i><span>Layar kunci<small>Wallpaper dan jam tambahan</small></span><i data-icon="right"></i></button>
+  </div>
+  <h2>Beranda</h2>
+  <div class="group">
+    <button class="row" data-go="slots"><i data-icon="edit"></i><span>Atur aplikasi favorit</span><i data-icon="right"></i></button>
+    <button class="row" data-toggle="svg"><i data-icon="grid"></i><span>Ikon SVG Luma<small>Untuk aplikasi yang didukung</small></span></button>
+    <button class="row" data-toggle="labels"><i data-icon="eye"></i><span>Nama aplikasi</span></button>
+  </div>
+  <h2>Di atas aplikasi lain</h2>
+  <div class="group">
+    <button class="row" id="overlay" data-action="overlay"><i data-icon="stack"></i><span>Jam mengambang<small id="overlayState"></small></span></button>
+    <button class="row" data-action="permission"><span>Kelola izin tampilan</span><i data-icon="right"></i></button>
+  </div>
+  <p>Izinkan Luma tampil di atas aplikasi lain untuk memakai jam mengambang. Geser jam untuk memindahkannya atau ketuk × untuk menutupnya.</p>
+  <button class="secondary" data-action="homes">Ganti launcher di pengaturan Android</button>
+</section>
+<section id="lock" hidden>
+  <header><button class="round" aria-label="Kembali" data-go="settings"><i data-icon="back"></i></button><h1>Layar kunci</h1></header>
+  <div id="preview"><div class="lockTime"><span class="time"></span><span class="date"></span></div></div>
+  <div class="group">
+    <button class="row" data-toggle="clock"><i data-icon="clock"></i><span>Jam tambahan Luma</span></button>
+  </div>
+  <p>Di pemilih wallpaper hidup Android, pilih opsi yang mencakup layar kunci jika tersedia. Jam dan notifikasi sistem bisa tetap terlihat. PIN dan biometrik tetap dikelola Android.</p>
+  <button class="primary" data-action="live">Pilih wallpaper hidup</button>
+  <button class="secondary" data-action="static">Pasang gambar saja</button>
+  <p>Gambar statis hanya mengubah latar layar kunci tanpa menambahkan jam Luma.</p>
+</section>
+<section id="slots" hidden>
+  <header><button class="round" aria-label="Kembali" data-go="settings"><i data-icon="back"></i></button><h1>Favorit</h1></header>
+  <p id="instruction"></p>
+  <h2>Beranda</h2>
+  <div id="editHome" class="grid"></div>
+  <h2>Dock</h2>
+  <div id="editDock" class="grid"></div>
+  <button id="reset" class="secondary">Pulihkan susunan awal</button>
+</section>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
