@@ -196,6 +196,13 @@ function filter() {
 }
 
 window.luma = {
+  updates(version,next,enabled,status) {
+    $('#about').textContent = 'Luma OS '+version+' · Fahri'
+    $('[data-action=updates]').setAttribute('aria-checked',enabled)
+    $('#checkStatus').textContent = next ? 'Versi '+next+' tersedia' : status || 'Terpasang '+version
+    $('#offer').hidden = $('#newVersion').hidden = !next
+    $('#offerTitle').textContent = $('#newVersion').textContent = 'Luma OS '+next+' tersedia'
+  },
   insets(top,right,bottom,left,ime) {
     for (const [key,value] of Object.entries({top,right,bottom,left,ime})) root.setProperty('--'+key,value+'px')
   },

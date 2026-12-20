@@ -63,6 +63,7 @@ public class HomeActivity extends Activity {
                 v.requestApplyInsets();
                 refresh();
                 loadApps();
+                checkVersion(false);
             }
         });
         web.addJavascriptInterface(new Bridge(), "Luma");
@@ -191,8 +192,69 @@ public class HomeActivity extends Activity {
         });
     }
 
+    private boolean checking;
+    private long lastAttempt;
+
+    private void updateStatus(String status) {
+        SharedPreferences state = UpdateJob.prefs(this);
+        PackageInfo installed = UpdateJob.installed(this);
+        int next = state.getInt("code",0);
+        boolean available = next > installed.getLongVersionCode();
+        String version = available ? state.getString("version","") : "";
+        js("updates(" + JSONObject.quote(installed.versionName) + "," + JSONObject.quote(version)
+                + "," + UpdateJob.enabled(this) + "," + JSONObject.quote(status) + ")");
+    }
+
+    private void checkVersion(boolean manual) {
+        if (!ready || checking) return;
+        if (!"studio.luma".equals(getPackageName())) {
+            updateStatus("Build pengujian");
+            return;
+        }
+        updateStatus("");
+        long now = SystemClock.elapsedRealtime();
+        if (!manual && lastAttempt > 0 && now - lastAttempt < 1800000) return;
+        lastAttempt = now;
+        checking = true;
+        if (manual) updateStatus("Memeriksa versi…");
+        worker.execute(() -> {
+            boolean ok = UpdateJob.check(getApplicationContext(),manual);
+            runOnUiThread(() -> {
+                checking = false;
+                if (!isDestroyed()) updateStatus(!ok ? "Versi belum bisa diperiksa" :
+                        manual ? "Versi terbaru sudah terpasang" : "");
+            });
+        });
+    }
+
+    private void notifications(boolean on) {
+        UpdateJob.prefs(this).edit().putBoolean("notify",on).apply();
+        UpdateJob.schedule(this);
+        if (on) UpdateJob.notifyIfNew(this);
+        updateStatus("");
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request,permissions,results);
+        if (request == 41) notifications(results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED);
+    }
+
     private void action(String name) {
         switch (name) {
+            case "check": checkVersion(true); break;
+            case "download":
+                int next = UpdateJob.prefs(this).getInt("code",0);
+                if (next > UpdateJob.installed(this).getLongVersionCode()) open(UpdateJob.download(next));
+                break;
+            case "updates":
+                if (UpdateJob.enabled(this)) notifications(false);
+                else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},41);
+                } else if (!getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+                    open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                } else notifications(true);
+                break;
             case "home":
                 RoleManager roles = getSystemService(RoleManager.class);
                 if (roles.isRoleAvailable(RoleManager.ROLE_HOME) && !roles.isRoleHeld(RoleManager.ROLE_HOME)) {
@@ -279,6 +341,8 @@ public class HomeActivity extends Activity {
             web.postDelayed(this::refresh, 250);
         }
         waitingForOverlay = false;
+        UpdateJob.schedule(this);
+        checkVersion(false);
         refresh();
         loadApps();
     }

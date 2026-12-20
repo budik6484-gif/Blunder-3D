@@ -17,7 +17,9 @@
     <span class="time"></span>
     <span id="info"><span id="greeting"></span><span id="battery"></span></span>
   </button>
-  <div id="space"></div>
+  <div id="space">
+    <button class="notice" id="newVersion" data-go="settings" hidden></button>
+  </div>
   <div id="tray">
     <div id="favorites" class="grid"></div>
     <button id="search" data-go="drawer"><i data-icon="search"></i>Cari aplikasi</button>
@@ -33,6 +35,11 @@
 </section>
 <section id="settings" hidden>
   <header><h1>Atur Luma</h1><button class="round" aria-label="Tutup" data-go="home"><i data-icon="close"></i></button></header>
+  <div id="offer" hidden>
+    <strong id="offerTitle"></strong>
+    <p>Hai, pengguna Luma OS! Ada versi baru nih. Yuk, coba sekarang!</p>
+    <button class="primary" data-action="download">Unduh versi terbaru</button>
+  </div>
   <div class="group">
     <button class="row" id="default" data-action="home"><i data-icon="home"></i><span>Launcher default<small id="role"></small></span><i data-icon="right"></i></button>
   </div>
@@ -64,6 +71,12 @@
     <button class="row" data-action="permission"><span>Kelola izin tampilan</span><i data-icon="right"></i></button>
   </div>
   <p>Izinkan Luma tampil di atas aplikasi lain untuk memakai jam mengambang. Geser jam untuk memindahkannya atau ketuk × untuk menutupnya.</p>
+  <h2 id="about">Luma OS · Fahri</h2>
+  <div class="group">
+    <button class="row" data-action="updates" role="switch" aria-checked="false"><i data-icon="stack"></i><span>Notifikasi versi baru</span></button>
+    <button class="row" data-action="check"><i data-icon="search"></i><span>Periksa pembaruan<small id="checkStatus"></small></span><i data-icon="right"></i></button>
+  </div>
+  <p>Versi diperiksa melalui GitHub. Android meminta persetujuan Anda sebelum pemasangan.</p>
   <button class="secondary" data-action="homes">Ganti launcher di pengaturan Android</button>
 </section>
 <section id="lock" hidden>
