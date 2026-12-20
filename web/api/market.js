@@ -13,10 +13,33 @@ async function all(prefix){
 }
 async function read(path){let b=await get(path,{...opt,useCache:false});if(!b)return null;return new Response(b.stream).json()}
 async function write(path,data,overwrite=false){return put(root+path,JSON.stringify(data),{...opt,addRandomSuffix:false,contentType:'application/json',allowOverwrite:overwrite})}
+const studioID='000000000001'
+const repo='budik6484-gif/Blunder-3D'
+let studio,checked=0
+async function featured(){
+ if(Date.now()-checked<120000)return studio
+ try{
+ const r=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=50',{headers:{'User-Agent':'Rakit-Market'},signal:AbortSignal.timeout(4500)})
+ if(!r.ok)return studio
+ const releases=await r.json()
+ for(const rel of releases){
+ if(!/^rakit-[0-9]+-[0-9]+$/.test(rel.tag_name)||rel.draft)continue
+ const file=rel.assets.find(a=>a.name==='Rakit-Studio.apk')
+ if(!file)continue
+ const number=+rel.tag_name.split('-')[1]
+ studio={id:studioID,name:'Rakit Studio',dev:'Rakit',version:'1.0.0 · build '+number,number,description:'Editor Android 9+ untuk membuat aplikasi HTML, CSS, dan JavaScript. Versi uji dari GitHub Actions.',size:file.size,sha256:file.digest?.replace('sha256:','')||'Lihat GitHub Releases',date:Date.parse(rel.published_at),path:'https://github.com/'+repo+'/releases/download/'+rel.tag_name+'/Rakit-Studio.apk'}
+ break
+ }
+ checked=Date.now()
+ }catch{}
+ return studio
+}
 async function catalog(id){
  let paths=await all('releases/'+id),latest={}
  for(let path of paths){let [, ,code,num]=path.split('/');if(!latest[code]||latest[code]<path)latest[code]=path}
- return (await Promise.all(Object.values(latest).map(read))).filter(Boolean)
+ const result=(await Promise.all(Object.values(latest).map(read))).filter(Boolean)
+ if(!id||id===studioID){const a=await featured();if(a)result.push({...a})}
+ return result
 }
 async function limit(user,kind,max){
  let prefix='quota/'+new Date().toISOString().slice(0,10)+'/'+user+'/'+kind+'/'
@@ -41,6 +64,7 @@ export default async function handler(req,res){
  check(new RegExp('^rakit-v1/files/'+code+'/[a-f0-9]{24}[.]apk$').test(path))
  check([name,version,dev].every(x=>typeof x==='string'&&x.trim()&&x.length<=64)&&typeof description==='string'&&description.length<=800)
  check(!icon||(/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(icon)&&icon.length<100000))
+ check(code!==studioID)
  const old=(await catalog(code))[0]
  check(Number.isSafeInteger(number)&&number>(old?.number||0)&&number<2147483648,'Kode versi harus lebih tinggi dari rilis sebelumnya')
  let file=await get(path,opt);check(file,'APK tidak ditemukan')
@@ -52,6 +76,9 @@ export default async function handler(req,res){
  const apps=await catalog(id)
  if(action==='download'&&id&&req.method==='GET'){
  let app=apps[0];check(app,'Aplikasi tidak ditemukan')
+ if(app.id===studioID){
+ await write('downloads/'+id+'/'+app.number+'/'+user,{},true)
+ return res.redirect(302,app.path)}
  let file=await get(app.path,opt);check(file,'APK tidak tersedia')
  await write('downloads/'+id+'/'+app.number+'/'+user,{},true)
  res.setHeader('Content-Type','application/vnd.android.package-archive')

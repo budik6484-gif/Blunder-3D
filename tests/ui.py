@@ -12,11 +12,15 @@ with sync_playwright() as w:
  p.get_by_text('Buka desainer').click()
  p.locator('#caption').fill('Tambahan')
  p.get_by_text('＋ Judul').click()
- p.wait_for_timeout(500)
- print(p.eval_on_selector('#preview','f=>[f.hidden,f.offsetHeight,f.srcdoc]'),p.frames[-1].evaluate('document.body.innerText'))
- p.frame_locator('#preview').get_by_text('Tambahan').wait_for(timeout=3000)
+ frame=p.frames[-1]
+ frame.wait_for_function("document.querySelector('h2')?.innerText==='Tambahan' && document.querySelector('h2').offsetHeight>0")
  p.locator('#tabs button').nth(3).click()
- p.frame_locator('#preview').get_by_text('Coba').click()
- print(p.frame_locator('#preview').locator('#status').inner_text(),p.evaluate('document.body.scrollWidth'))
+ p.wait_for_timeout(500)
+ frame=p.frames[-1]
+ pos=frame.evaluate("()=>{let b=document.querySelector('button').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}")
+ box=p.locator('#preview').bounding_box()
+ p.mouse.click(box['x']+pos[0],box['y']+pos[1])
+ assert frame.evaluate("document.getElementById('status').innerText")=='Berhasil!'
  p.reload()
- print(p.locator('#list').inner_text())
+ assert 'Coba' in p.locator('#list').inner_text()
+ print('Preview layout, click and persistence OK')

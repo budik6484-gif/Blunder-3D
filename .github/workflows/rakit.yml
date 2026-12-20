@@ -44,8 +44,22 @@ jobs:
         with:
           name: Rakit-Studio
           path: Rakit-Studio.apk
+      - name: Print Studio digest
+        run: sha256sum Rakit-Studio.apk
       - name: Publish
         if: hashFiles('studio/src/main/assets/index.html') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "rakit-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" Rakit-Studio.apk --target "$GITHUB_SHA" --title "Rakit Studio • $GITHUB_RUN_NUMBER" --notes "Android 9+ · Build pengujian" --latest=false
+      - name: Enable emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify installations
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 8
+        with:
+          api-level: 33
+          arch: x86_64
+          script: bash tests/device.sh

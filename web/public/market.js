@@ -11,7 +11,7 @@ $('q').oninput=draw;$('sort').onclick=()=>{recent=!recent;$('sort').textContent=
 async function init(){
  let id=new URLSearchParams(location.search).get('id')||''
  let r=await fetch('/api/market?id='+encodeURIComponent(id)),j=await r.json();if(!r.ok)throw Error(j.error)
- if(!id){apps=j;draw();return}
+ if(!id){apps=j;if(j.some(a=>a.id==='000000000001')){$('studio').href='/?id=000000000001';$('studio').textContent='Lihat aplikasi ↗'}draw();return}
  $('discover').hidden=true
  let a=j[0];if(!a)throw Error('Kode aplikasi tidak ditemukan.')
  let h=escapeText;$('detail').hidden=false
