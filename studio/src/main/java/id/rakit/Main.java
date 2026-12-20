@@ -30,7 +30,7 @@ public class Main extends Activity {
  });
  w.setWebChromeClient(new WebChromeClient(){
  public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
- image=cb;startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),2);return true;}
+ image=cb;startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),2);return true;}
  });
  if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
  WebViewCompat.addWebMessageListener(w,"Rakit",Collections.singleton(ORIGIN),(view,msg,origin,top,reply)->{

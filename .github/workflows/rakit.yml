@@ -19,6 +19,7 @@ jobs:
           gradle-version: '8.9'
       - name: Prepare templates
         run: |
+          mkdir -p shell/src/main/res/drawable-nodpi
           echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII= | base64 -d > shell/src/main/res/drawable-nodpi/icon.png
           gradle :shell:assembleRelease :shell:bundleRelease
           mkdir -p studio/src/main/assets
@@ -34,6 +35,7 @@ jobs:
           gradle :studio:assembleDebug
           cp studio/build/outputs/apk/debug/*.apk Rakit-Studio.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Rakit-Studio.apk
+          bash tests/check.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Rakit-Studio
