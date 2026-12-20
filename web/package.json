@@ -1,0 +1,1 @@
+{"private":true,"type":"module","dependencies":{"@vercel/blob":"latest","esbuild":"^0.25.0"},"scripts":{"build":"esbuild upload.js --bundle --minify --outfile=public/upload.js"}}

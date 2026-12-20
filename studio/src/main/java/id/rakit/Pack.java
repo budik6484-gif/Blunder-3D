@@ -44,7 +44,7 @@ public class Pack {
  if(replace(a,bundle?var(123456789):le(123456789),bundle?var(code):le(code))==0)throw new IOException("Versi tidak ditemukan");
  if(bundle)replace(a,"123456789".getBytes(),Integer.toString(code).getBytes());
  }
- if(name.endsWith("/icon.png")){a=png;icon=true;}
+ if(name.endsWith(".png")){a=png;icon=true;}
  if(name.endsWith("resources.arsc")||name.endsWith("resources.pb")){
  for(String enc:new String[]{"UTF-8","UTF-16LE"})replace(a,"id.rakit.p000000000000000000000000".getBytes(enc),("id.rakit.p"+id).getBytes(enc));}
  if(name.equals("resources.arsc")){
