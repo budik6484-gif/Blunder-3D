@@ -1,6 +1,6 @@
 # Rakit Studio & Market
 
-Cabang mandiri untuk editor Android 9+ dan katalog https://rakit-market.vercel.app/. Jalankan workflow Rakit Studio dengan Gradle 8.9, JDK 17 dan SDK 35. Workflow menyiapkan template, membangun Studio, menguji APK dan AAB, lalu menerbitkan APK uji. Gunakan kunci penandatanganan produksi tetap sebelum distribusi jangka panjang. Cache kunci debug dapat kedaluwarsa.
+Cabang mandiri untuk editor Android 9+ dan katalog https://rakit-market.vercel.app/. Jalankan workflow Rakit Studio dengan Gradle 8.9, JDK 17 dan SDK 35. Workflow menyiapkan template, membangun Studio, menguji APK dan AAB, lalu menyimpan APK uji sebagai artefak Actions. Salin Rakit-Studio.apk dari artefak terverifikasi ke web/public sebelum deployment dan perbarui metadata web/api/market.js. Gunakan kunci penandatanganan produksi tetap sebelum distribusi jangka panjang. Cache kunci debug dapat kedaluwarsa.
 
 Studio menyimpan proyek HTML/CSS/JS di WebView lokal. Pilih Proyek baru, isi nama Latin dasar, versi, kode versi dan ikon. Tambahkan komponen, edit kode, periksa Live, lalu Ekspor. Preview memakai iframe terisolasi sehingga akses jaringan dan penyimpanan berbeda dari aplikasi hasil build. AI opsional memakai kunci OpenRouter per sesi. ZIP berisi index.html, icon.png dan project.json. Kunci Android Keystore tidak ikut diekspor. Gunakan instalasi Studio dan HP yang sama untuk update. Identitas paket dibuat otomatis dan versionCode Android = 120000000 + kode proyek.
 
