@@ -1,0 +1,45 @@
+name: Rakit Studio
+on:
+  push:
+    branches: [rakit/mobile-studio]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare templates
+        run: |
+          echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII= | base64 -d > shell/src/main/res/drawable-nodpi/icon.png
+          gradle :shell:assembleRelease :shell:bundleRelease
+          mkdir -p studio/src/main/assets
+          cp shell/build/outputs/apk/release/*.apk studio/src/main/assets/base.apk
+          cp shell/build/outputs/bundle/release/*.aab studio/src/main/assets/base.aab
+          unzip -l studio/src/main/assets/base.apk
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: rakit-studio-debug-1
+      - name: Build studio
+        run: |
+          gradle :studio:assembleDebug
+          cp studio/build/outputs/apk/debug/*.apk Rakit-Studio.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Rakit-Studio.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rakit-Studio
+          path: Rakit-Studio.apk
+      - name: Publish
+        if: hashFiles('studio/src/main/assets/index.html') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "rakit-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" Rakit-Studio.apk --target "$GITHUB_SHA" --title "Rakit Studio • $GITHUB_RUN_NUMBER" --notes "Android 9+ · Build pengujian" --latest=false

@@ -1,7 +1,0 @@
-node_modules/
-target/
-.gradle/
-build/
-app/src/main/assets/
-dist/
-*.apk

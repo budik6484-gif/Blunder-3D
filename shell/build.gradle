@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'id.rakit.shell'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'id.rakit.p000000000000000000000000'
+  minSdk 26
+  targetSdk 35
+  versionCode 123456789
+  versionName 'V0000000000000000000'
+ }
+ buildTypes { release { minifyEnabled false } }
+}
