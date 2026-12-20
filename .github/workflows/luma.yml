@@ -46,9 +46,19 @@ jobs:
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           image="system-images;android-35;google_apis;x86_64"
           sdkmanager "$image" "emulator"
-          echo no | avdmanager create avd -n luma -k "$image" -d pixel_6
-          emulator -avd luma -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > "$RUNNER_TEMP/boot.log" 2>&1 &
-          trap 'adb emu kill || true' EXIT
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name luma --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/luma.avd"
+          ls -la "$ANDROID_AVD_HOME"
+          emulator -list-avds
+          adb start-server
+          emulator -avd luma -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot > "$RUNNER_TEMP/boot.log" 2>&1 &
+          pid=$!
+          trap 'tail -60 "$RUNNER_TEMP/boot.log"; adb emu kill || true' EXIT
+          sleep 6
+          kill -0 "$pid"
           timeout 180 adb wait-for-device
           for i in {1..90}; do
             if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
@@ -64,6 +74,8 @@ jobs:
             adb exec-out cat /sdcard/luma.xml > "$RUNNER_TEMP/ui-$version.xml"
             adb exec-out screencap -p > "$RUNNER_TEMP/luma-$version.png"
             adb logcat -b crash -d
+            adb logcat -d | grep -E 'chromium.*CONSOLE|FATAL EXCEPTION' | tail -10 || true
+            head -c 1800 "$RUNNER_TEMP/ui-$version.xml"
             grep -q 'Cari aplikasi' "$RUNNER_TEMP/ui-$version.xml"
           done
       - uses: actions/upload-artifact@v4
