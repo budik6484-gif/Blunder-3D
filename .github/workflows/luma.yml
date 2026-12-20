@@ -23,10 +23,54 @@ jobs:
       - run: gradle :launcher:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Luma-Android-11
+          name: Luma-dev-Android-11
           path: launcher/build/outputs/apk/debug/launcher-debug.apk
           if-no-files-found: error
       - run: |
           python -m pip install playwright
           python -m playwright install chromium
           python launcher/test_ui.py
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb653ecbb11ef459063cff614b9971d762409de5
+          persist-credentials: false
+      - name: Test signed upgrade from 1.1 to 2.0 on Android 15
+        shell: bash
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "$image" "emulator"
+          echo no | avdmanager create avd -n luma -k "$image" -d pixel_6
+          emulator -avd luma -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > "$RUNNER_TEMP/boot.log" 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          for i in {1..90}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          for version in 2 3; do
+            adb install -r "Luma-$version.apk"
+            adb shell dumpsys package studio.luma | grep "versionCode=$version "
+            adb shell am start -W -n studio.luma/.HomeActivity
+            sleep 8
+            adb shell uiautomator dump /sdcard/luma.xml
+            adb exec-out cat /sdcard/luma.xml > "$RUNNER_TEMP/ui-$version.xml"
+            adb exec-out screencap -p > "$RUNNER_TEMP/luma-$version.png"
+            adb logcat -b crash -d
+            grep -q 'Cari aplikasi' "$RUNNER_TEMP/ui-$version.xml"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Luma-emulator
+          path: |
+            ${{ runner.temp }}/luma-*.png
+            ${{ runner.temp }}/ui-*.xml
+            ${{ runner.temp }}/boot.log

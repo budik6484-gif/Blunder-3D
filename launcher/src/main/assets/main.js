@@ -4,7 +4,7 @@ const all = selector => document.querySelectorAll(selector)
 const root = document.documentElement.style
 const bridge = window.Luma
 const ui = {
-  wall:'senja', face:'bold', clock:true, h12:false, svg:true, labels:true,
+  wall:'pesisir', face:'bold', motion:true, glance:false, position:'top', clock:false, h12:false, svg:true, labels:true,
   ...JSON.parse(bridge.settings())
 }
 let screen = 'home', apps = [], selected = null, slot = null
@@ -46,6 +46,8 @@ function notify(message) {
 }
 
 function show(page) {
+  $('#wifiModal').hidden = true
+  if (page === 'controls') bridge.request('controls')
   if (page !== 'drawer') {
     $('#query').blur()
     $('#results').replaceChildren()
@@ -70,6 +72,10 @@ function show(page) {
 }
 
 function back() {
+  if (!$('#wifiModal').hidden) {
+    $('#closeWifi').click()
+    return true
+  }
   if (screen === 'home') return false
   if (screen === 'lock') show('settings')
   else if (screen === 'slots') {
@@ -107,7 +113,9 @@ function apply() {
   root.setProperty('--art','url('+ui.wall+'.png)')
   document.body.dataset.style = ui.face
   $('#home').classList.toggle('compact',!ui.labels)
-  $('.lockTime').hidden = !ui.clock
+  $('#preview').dataset.anchor = ui.position
+  $('.signature').hidden = !ui.glance
+  for (const el of all('[data-position]')) el.setAttribute('aria-pressed',el.dataset.position === ui.position)
   for (const el of all('[data-toggle]')) {
     el.setAttribute('role','switch')
     el.setAttribute('aria-checked',ui[el.dataset.toggle])
@@ -159,8 +167,14 @@ function appButton(app, position, edit=false) {
     } else if (slot !== null) pin(slot,app)
     else if (app.id === dashboard.id) show('settings')
     else {
-      show('home')
-      bridge.launch(app.id)
+      const bounds = btn.firstElementChild.getBoundingClientRect()
+      const motion = ui.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (motion) {
+        btn.firstElementChild.animate([
+          { transform:'scale(.94)' }, { transform:'scale(1.14)', offset:.45 }, { transform:'scale(1)' }
+        ], {duration:260,easing:'ease-out'})
+      }
+      bridge.launch(app.id,Math.round(bounds.left),Math.round(bounds.top),motion ? Math.round(bounds.width) : 0)
     }
   }
   return btn
@@ -199,6 +213,7 @@ window.luma = {
   updates(version,next,enabled,status) {
     $('#about').textContent = 'Luma OS '+version+' · Fahri'
     $('[data-action=updates]').setAttribute('aria-checked',enabled)
+    if (next && status && screen === 'settings') $('#offer').scrollIntoView({block:'center'})
     $('#checkStatus').textContent = next ? 'Versi '+next+' tersedia' : status || 'Terpasang '+version
     $('#offer').hidden = $('#newVersion').hidden = !next
     $('#offerTitle').textContent = $('#newVersion').textContent = 'Luma OS '+next+' tersedia'
@@ -207,6 +222,8 @@ window.luma = {
     for (const [key,value] of Object.entries({top,right,bottom,left,ime})) root.setProperty('--'+key,value+'px')
   },
   status(home,allowed,active,battery) {
+    $('#glanceHint').textContent = (home ? '' : 'Jadikan Luma launcher default. ')+
+      'Usap ke atas untuk kembali ke layar kunci Android. Dukungan bergantung pada perangkat.'
     $('#role').textContent = home ? 'Luma aktif · Ketuk untuk mengganti' : 'Jadikan Luma beranda utama'
     $('#overlayState').textContent = active ? 'Aktif · Geser jam untuk memindahkan' :
       allowed ? 'Nonaktif · Izin sudah diberikan' : 'Perlu izin tampil di atas aplikasi lain'
@@ -243,7 +260,7 @@ for (const el of all('[data-toggle]')) el.onclick = () => {
   ui[key] = !ui[key]
   save()
 }
-for (const key of ['wall','face']) {
+for (const key of ['wall','face','position']) {
   for (const el of all('[data-'+key+']')) el.onclick = () => {
     ui[key] = el.dataset[key]
     save()
@@ -269,9 +286,18 @@ document.addEventListener('pointermove',e => {
 document.addEventListener('pointercancel',()=>{swipe=null;clearTimeout(longTimer)})
 document.addEventListener('pointerup',e => {
   clearTimeout(longTimer)
-  if (swipe?.screen === 'home' && screen === 'home' && swipe.y-e.clientY > 55) {
+  if (swipe?.screen === 'home' && screen === 'home' && e.clientY-swipe.y > 55) {
+    held = true
+    show('controls')
+  } else if (swipe?.screen === 'home' && screen === 'home' && swipe.y-e.clientY > 55) {
     held = true
     show('drawer')
+  }
+  if (swipe?.screen === 'home' && screen !== 'home') {
+    // Consume the click generated at the end of a swipe or long press.
+    const cancel = event => { event.preventDefault(); event.stopImmediatePropagation() }
+    document.addEventListener('click',cancel,{capture:true,once:true})
+    setTimeout(()=>document.removeEventListener('click',cancel,true),100)
   }
   swipe = null
 })

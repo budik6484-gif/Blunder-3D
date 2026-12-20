@@ -7,6 +7,7 @@ import android.content.pm.*;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.media.AudioManager;
 import android.os.*;
 import android.provider.Settings;
 import android.view.*;
@@ -20,11 +21,22 @@ import java.util.concurrent.*;
 
 public class HomeActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final ExecutorService updateWorker = Executors.newSingleThreadExecutor();
     private volatile Map<String, ResolveInfo> apps = Collections.emptyMap();
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private WebView web;
     private SharedPreferences prefs;
     private boolean ready;
+    private boolean resetOnReturn;
+    private boolean homeVisible;
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent intent) {
+            if (homeVisible && !isFinishing() && prefs.getBoolean("glance", false)
+                    && getSystemService(RoleManager.class).isRoleHeld(RoleManager.ROLE_HOME)) {
+                open(new Intent(HomeActivity.this, GlanceActivity.class));
+            }
+        }
+    };
     private boolean waitingForOverlay;
     private int generation;
 
@@ -62,12 +74,14 @@ public class HomeActivity extends Activity {
                 ready = true;
                 v.requestApplyInsets();
                 refresh();
+                controls();
                 loadApps();
                 checkVersion(false);
             }
         });
         web.addJavascriptInterface(new Bridge(), "Luma");
         setContentView(web);
+        registerReceiver(screenOff,new IntentFilter(Intent.ACTION_SCREEN_OFF));
         web.loadUrl(ORIGIN + "index.html");
     }
 
@@ -125,10 +139,10 @@ public class HomeActivity extends Activity {
                 String mime = null;
                 switch (path) {
                     case "index.html": mime = "text/html"; break;
-                    case "style.css": mime = "text/css"; break;
-                    case "main.js": case "icons.js": mime = "text/javascript"; break;
+                    case "glass.css": case "style.css": mime = "text/css"; break;
+                    case "panel.js": case "main.js": case "icons.js": mime = "text/javascript"; break;
                     case "manrope.ttf": mime = "font/ttf"; break;
-                    case "senja.png": case "aurora.png": case "sutra.png": mime = "image/png"; break;
+                    case "pesisir.png": case "senja.png": case "aurora.png": case "sutra.png": mime = "image/png"; break;
                 }
                 if (mime != null) {
                     try {
@@ -181,7 +195,7 @@ public class HomeActivity extends Activity {
     }
 
     private void staticWallpaper() {
-        String file = prefs.getString("wall", "senja") + ".png";
+        String file = prefs.getString("wall", "pesisir") + ".png";
         worker.execute(() -> {
             try (InputStream input = getAssets().open(file)) {
                 WallpaperManager.getInstance(this).setStream(input, null, false, WallpaperManager.FLAG_LOCK);
@@ -217,7 +231,7 @@ public class HomeActivity extends Activity {
         lastAttempt = now;
         checking = true;
         if (manual) updateStatus("Memeriksa versi…");
-        worker.execute(() -> {
+        updateWorker.execute(() -> {
             boolean ok = UpdateJob.check(getApplicationContext(),manual);
             runOnUiThread(() -> {
                 checking = false;
@@ -239,8 +253,80 @@ public class HomeActivity extends Activity {
         if (request == 41) notifications(results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED);
     }
 
+    private final android.net.ConnectivityManager.NetworkCallback networkChanges =
+            new android.net.ConnectivityManager.NetworkCallback() {
+                @Override public void onCapabilitiesChanged(android.net.Network n, android.net.NetworkCapabilities caps) {
+                    runOnUiThread(HomeActivity.this::controls);
+                }
+                @Override public void onLost(android.net.Network n) {
+                    runOnUiThread(HomeActivity.this::controls);
+                }
+            };
+
+    private void controls() {
+        if (!ready) return;
+        android.net.wifi.WifiManager wifi = getApplicationContext().getSystemService(android.net.wifi.WifiManager.class);
+        android.net.ConnectivityManager net = getSystemService(android.net.ConnectivityManager.class);
+        android.net.NetworkCapabilities caps = net.getNetworkCapabilities(net.getActiveNetwork());
+        boolean connected = caps != null && caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI);
+        boolean mobile = caps != null && caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR);
+        boolean online = caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        int light = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
+        float override = getWindow().getAttributes().screenBrightness;
+        if (override >= 0) light = Math.round(255*override);
+        AudioManager audio = getSystemService(AudioManager.class);
+        int volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        int flight = Settings.Global.getInt(getContentResolver(),Settings.Global.AIRPLANE_MODE_ON,0);
+        int rotate = Settings.System.getInt(getContentResolver(),Settings.System.ACCELEROMETER_ROTATION,0);
+        boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        boolean power = getSystemService(PowerManager.class).isPowerSaveMode();
+        js("controls(" + (wifi != null && wifi.isWifiEnabled()) + "," + connected + "," + mobile
+                + "," + online + "," + light + "," + volume + "," + max + "," + flight + ","
+                + rotate + "," + night + "," + power + "," + (override >= 0) + ")");
+    }
+
+    private void panel(String panel, String fallback) {
+        try {
+            startActivity(new Intent(panel));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            open(new Intent(fallback));
+        }
+    }
+
+    private void launchApp(String id, int x, int y, int size) {
+        if (!apps.containsKey(id)) return;
+        Intent intent = Intent.makeMainActivity(ComponentName.unflattenFromString(id))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        try {
+            if (size > 0 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                float d = getResources().getDisplayMetrics().density;
+                int side = Math.round(size*d);
+                startActivity(intent,ActivityOptions.makeScaleUpAnimation(web, Math.round(x*d),
+                        Math.round(y*d),side,side).toBundle());
+            } else startActivity(intent);
+            resetOnReturn = true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            message("Aplikasi tidak bisa dibuka.");
+            loadApps();
+        }
+    }
+
     private void action(String name) {
         switch (name) {
+            case "controls": controls(); break;
+            case "wifi": panel(Settings.Panel.ACTION_WIFI,Settings.ACTION_WIFI_SETTINGS); break;
+            case "net": panel(Settings.Panel.ACTION_INTERNET_CONNECTIVITY,Settings.ACTION_WIRELESS_SETTINGS); break;
+            case "wifiSettings": open(new Intent(Settings.ACTION_WIFI_SETTINGS)); break;
+            case "bluetooth": open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); break;
+            case "sound": panel(Settings.Panel.ACTION_VOLUME,Settings.ACTION_SOUND_SETTINGS); break;
+            case "flight": open(new Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)); break;
+            case "power": open(new Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)); break;
+            case "focus": open(new Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS)); break;
+            case "display": open(new Intent(Settings.ACTION_DISPLAY_SETTINGS)); break;
+            case "system": open(new Intent(Settings.ACTION_SETTINGS)); break;
+            case "glancePreview": open(new Intent(this,GlanceActivity.class)); break;
             case "check": checkVersion(true); break;
             case "download":
                 int next = UpdateJob.prefs(this).getInt("code",0);
@@ -296,19 +382,36 @@ public class HomeActivity extends Activity {
             try {
                 JSONObject ui = new JSONObject(json);
                 String wall = ui.getString("wall");
-                if (!wall.matches("senja|aurora|sutra")) return;
+                if (!wall.matches("senja|aurora|sutra|pesisir")) return;
                 prefs.edit().putString("ui", json).putString("wall", wall)
                         .putString("face", ui.getString("face")).putBoolean("clock", ui.getBoolean("clock"))
+                        .putBoolean("glance", ui.optBoolean("glance", false))
+                        .putString("position", ui.optString("position", "top"))
                         .putBoolean("h12", ui.getBoolean("h12")).apply();
             } catch (JSONException ignored) {}
         }
         @JavascriptInterface public void request(String name) {
             runOnUiThread(() -> action(name));
         }
-        @JavascriptInterface public void launch(String id) {
-            if (!apps.containsKey(id)) return;
-            runOnUiThread(() -> open(Intent.makeMainActivity(ComponentName.unflattenFromString(id))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)));
+        @JavascriptInterface public void launch(String id, int x, int y, int size) {
+            runOnUiThread(() -> launchApp(id,x,y,size));
+        }
+        @JavascriptInterface public void adjust(String key, int value) {
+            runOnUiThread(() -> {
+                if ("light".equals(key)) {
+                    WindowManager.LayoutParams p = getWindow().getAttributes();
+                    p.screenBrightness = value < 0 ? -1f : Math.max(.05f, Math.min(1f,value/255f));
+                    getWindow().setAttributes(p);
+                    if (value < 0) controls();
+                } else if ("volume".equals(key)) {
+                    AudioManager audio = getSystemService(AudioManager.class);
+                    try {
+                        audio.setStreamVolume(AudioManager.STREAM_MUSIC,value,0);
+                    } catch (SecurityException e) {
+                        controls();
+                    }
+                }
+            });
         }
     }
 
@@ -328,6 +431,11 @@ public class HomeActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         web.onResume();
+        homeVisible = true;
+        getSystemService(android.net.ConnectivityManager.class).registerDefaultNetworkCallback(networkChanges);
+        if (resetOnReturn) js("home()");
+        resetOnReturn = false;
+        controls();
         IntentFilter packages = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         packages.addAction(Intent.ACTION_PACKAGE_REMOVED);
         packages.addAction(Intent.ACTION_PACKAGE_CHANGED);
@@ -348,14 +456,22 @@ public class HomeActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(networkChanges);
         unregisterReceiver(updates);
         web.onPause();
         super.onPause();
     }
 
+    @Override protected void onStop() {
+        homeVisible = false;
+        super.onStop();
+    }
+
     @Override protected void onDestroy() {
+        unregisterReceiver(screenOff);
         ready = false;
         worker.shutdownNow();
+        updateWorker.shutdownNow();
         web.destroy();
         super.onDestroy();
     }

@@ -4,18 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; img-src 'self'">
-<title>Luma</title>
+<title>Luma OS</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glass.css">
 <script defer src="icons.js"></script>
 <script defer src="main.js"></script>
+<script defer src="panel.js"></script>
 </head>
 <body>
 <div class="wall"></div>
 <main id="home">
+  <div id="toolbar">
+    <button data-go="settings" class="brand"><i data-icon="spark"></i>Luma</button>
+    <button data-go="controls" id="quick" aria-label="Pusat kontrol"><i id="linkType" data-icon="wifi"></i><span id="battery"></span><i data-icon="down"></i></button>
+  </div>
   <button id="hero" data-go="settings" aria-label="Atur jam dan tampilan">
     <span class="date"></span>
     <span class="time"></span>
-    <span id="info"><span id="greeting"></span><span id="battery"></span></span>
+    <span id="info"><span id="greeting"></span></span>
   </button>
   <div id="space">
     <button class="notice" id="newVersion" data-go="settings" hidden></button>
@@ -26,6 +32,38 @@
     <div id="dock" class="grid"></div>
   </div>
 </main>
+<section id="controls" hidden>
+  <div class="grab"></div>
+  <header><div class="stamp"><span class="time"></span><span class="date"></span></div>
+    <button class="round" data-action="system" aria-label="Setelan Android"><i data-icon="gear"></i></button>
+    <button class="round" data-go="home" aria-label="Tutup"><i data-icon="close"></i></button>
+  </header>
+  <div class="connect">
+    <button id="wifi" class="wide"><i data-icon="wifi"></i><i data-icon="down"></i><strong>Wi-Fi</strong><small id="wifiStatus">Periksa jaringan</small></button>
+    <button class="wide" id="mobile" data-action="net"><i data-icon="cell"></i><i data-icon="right"></i><strong>Internet</strong><small id="netStatus">Pilih koneksi</small></button>
+    <button class="short" data-action="bluetooth"><i data-icon="bt"></i>Bluetooth</button>
+    <button class="short" data-action="flight"><i data-icon="plane"></i>Mode pesawat</button>
+  </div>
+  <div class="sliders">
+    <div><i data-icon="sun"></i><input id="light" type="range" aria-label="Kecerahan Luma" min="13" max="255"><button id="auto" aria-label="Ikuti kecerahan sistem">A</button></div>
+    <div><i data-icon="sound"></i><input id="volume" type="range" aria-label="Volume media" min="0" max="15"><button data-action="sound" aria-label="Pengaturan volume"><i data-icon="more"></i></button></div>
+  </div>
+  <div id="shortcuts">
+    <button data-action="focus"><i data-icon="moon"></i>Fokus</button>
+    <button data-action="display" id="rotation"><i data-icon="rotate"></i>Rotasi</button>
+    <button data-action="power"><i data-icon="energy"></i>Hemat daya</button>
+    <button data-action="display" id="dark"><i data-icon="dark"></i>Tampilan</button>
+  </div>
+  <button class="panelLink" data-go="settings"><i data-icon="tune"></i>Atur Luma</button>
+  <div id="wifiModal" hidden>
+    <div role="dialog" aria-modal="true" aria-labelledby="wifiTitle" id="sheet">
+      <header><i data-icon="wifi"></i><h1 id="wifiTitle">Wi-Fi</h1><button aria-label="Tutup Wi-Fi" class="round" id="closeWifi"><i data-icon="close"></i></button></header>
+      <div id="network"><i data-icon="globe"></i><span id="networkStatus"></span></div>
+      <button data-action="wifi" class="primary">Pilih jaringan Wi-Fi</button>
+      <button data-action="wifiSettings" class="secondary">Setelan Wi-Fi lainnya</button>
+    </div>
+  </div>
+</section>
 <section id="drawer" hidden>
   <header><h1>Aplikasi</h1><button class="round" aria-label="Pengaturan Luma" data-go="settings"><i data-icon="tune"></i></button><button class="round" aria-label="Tutup" data-go="home"><i data-icon="close"></i></button></header>
   <label class="field"><i data-icon="search"></i><input id="query" type="search" autocomplete="off" placeholder="Cari aplikasi" aria-label="Cari aplikasi"></label>
@@ -34,7 +72,7 @@
   <p id="empty" hidden>Aplikasi tidak ditemukan</p>
 </section>
 <section id="settings" hidden>
-  <header><h1>Atur Luma</h1><button class="round" aria-label="Tutup" data-go="home"><i data-icon="close"></i></button></header>
+  <header><div class="title"><div class="brand"><i data-icon="spark"></i>Luma OS</div><h1>Personalisasi</h1></div><button class="round" aria-label="Tutup" data-go="home"><i data-icon="close"></i></button></header>
   <div id="offer" hidden>
     <strong id="offerTitle"></strong>
     <p>Hai, pengguna Luma OS! Ada versi baru nih. Yuk, coba sekarang!</p>
@@ -45,6 +83,7 @@
   </div>
   <h2>Wallpaper</h2>
   <div id="themes">
+    <button data-wall="pesisir"><span>Pesisir</span></button>
     <button data-wall="senja"><span>Senja</span></button>
     <button data-wall="aurora"><span>Aurora</span></button>
     <button data-wall="sutra"><span>Sutra</span></button>
@@ -57,10 +96,12 @@
   </div>
   <div class="group">
     <button class="row" data-toggle="h12"><i data-icon="clock"></i><span>Format 12 jam</span></button>
-    <button class="row" data-go="lock"><i data-icon="lock"></i><span>Layar kunci<small>Wallpaper dan jam tambahan</small></span><i data-icon="right"></i></button>
+    <button class="row" data-go="lock"><i data-icon="lock"></i><span>Layar kunci<small>Jam, posisi, dan wallpaper</small></span><i data-icon="right"></i></button>
   </div>
   <h2>Beranda</h2>
   <div class="group">
+    <button class="row" data-go="controls"><i data-icon="tune"></i><span>Pusat kontrol<small>Usap ke bawah di beranda</small></span><i data-icon="right"></i></button>
+    <button class="row" data-toggle="motion"><i data-icon="spark"></i><span>Animasi buka aplikasi</span></button>
     <button class="row" data-go="slots"><i data-icon="edit"></i><span>Atur aplikasi favorit</span><i data-icon="right"></i></button>
     <button class="row" data-toggle="svg"><i data-icon="grid"></i><span>Ikon SVG Luma<small>Untuk aplikasi yang didukung</small></span></button>
     <button class="row" data-toggle="labels"><i data-icon="eye"></i><span>Nama aplikasi</span></button>
@@ -81,11 +122,22 @@
 </section>
 <section id="lock" hidden>
   <header><button class="round" aria-label="Kembali" data-go="settings"><i data-icon="back"></i></button><h1>Layar kunci</h1></header>
-  <div id="preview"><div class="lockTime"><span class="time"></span><span class="date"></span></div></div>
-  <div class="group">
-    <button class="row" data-toggle="clock"><i data-icon="clock"></i><span>Jam tambahan Luma</span></button>
+  <button id="preview" aria-label="Lihat jam layar penuh" data-action="glancePreview"><span class="lockTime"><span class="date"></span><span class="time"></span><span class="signature">Luma OS</span></span><i data-icon="up"></i></button>
+  <div id="positions">
+    <button data-position="top">Atas</button>
+    <button data-position="center">Tengah</button>
+    <button data-position="low">Bawah</button>
   </div>
-  <p>Di pemilih wallpaper hidup Android, pilih opsi yang mencakup layar kunci jika tersedia. Jam dan notifikasi sistem bisa tetap terlihat. PIN dan biometrik tetap dikelola Android.</p>
+  <div class="group">
+    <button class="row" data-toggle="glance"><i data-icon="lock"></i><span>Jam layar penuh<small>Saat layar dimatikan dari beranda Luma</small></span></button>
+    <button class="row" data-action="glancePreview"><i data-icon="eye"></i><span>Lihat pratinjau</span><i data-icon="right"></i></button>
+  </div>
+  <p id="glanceHint">Jadikan Luma launcher default. Usap ke atas untuk kembali ke layar kunci Android. Dukungan bergantung pada perangkat.</p>
+  <h2>Wallpaper layar kunci Android</h2>
+  <div class="group">
+    <button class="row" data-toggle="clock"><i data-icon="clock"></i><span>Jam pada wallpaper hidup</span></button>
+  </div>
+  <p>Pilih tujuan layar kunci jika tersedia. Matikan jam wallpaper jika bertumpuk dengan jam bawaan. PIN dan biometrik tetap dikelola Android.</p>
   <button class="primary" data-action="live">Pilih wallpaper hidup</button>
   <button class="secondary" data-action="static">Pasang gambar saja</button>
   <p>Gambar statis hanya mengubah latar layar kunci tanpa menambahkan jam Luma.</p>
