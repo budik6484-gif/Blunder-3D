@@ -9,3 +9,5 @@ bt=$ANDROID_HOME/build-tools/35.0.0
 "$bt/aapt" dump badging output.apk | grep '^package:'
 jarsigner -verify output.aab
 unzip -t output.aab
+curl -fsSL https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar -o /tmp/bundletool.jar
+java -jar /tmp/bundletool.jar validate --bundle output.aab

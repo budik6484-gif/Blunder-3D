@@ -25,7 +25,7 @@ try{localStorage.projects=JSON.stringify(projects)}catch{info('Penyimpanan penuh
 $('publish').href='https://rakit-market.vercel.app/developer.html#'+new URLSearchParams({name:p.name,dev:p.dev,version:p.version,number:p.number,id:p.id})}
 function back(){if(!p)return false;save();p=null;$('home').hidden=false;$('editor').hidden=true;$('preview').srcdoc='';draw();return true}
 function tab(i){save();panels.forEach((id,j)=>{if($(id))$(id).hidden=j!==i;$('tabs').children[j].className=j===i?'active':''})
-let f=$('preview');f.hidden=![1,2,3].includes(i);f.style.height=i===3?'70vh':i===2?'30vh':'46vh';f.srcdoc=f.hidden?'':p.code;window.scrollTo(0,0)}
+let f=$('preview');f.hidden=!(i===1||i===2||i===3);f.style.height=i===3?'70vh':i===2?'30vh':'46vh';f.srcdoc=f.hidden?'':p.code;window.scrollTo(0,0)}
 labels.forEach((l,i)=>{let b=document.createElement('button');b.textContent=l;b.onclick=()=>tab(i);$('tabs').append(b)})
 function change(s){historyCode.push($('src').value);$('src').value=s;save();$('preview').srcdoc=s}
 function undo(){if(!historyCode.length)return info('Belum ada perubahan visual atau AI');$('src').value=historyCode.pop();save();$('preview').srcdoc=p.code}

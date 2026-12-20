@@ -1,14 +1,19 @@
 from playwright.sync_api import sync_playwright
-import os
+import os,threading,http.server
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as w:
  b=w.chromium.launch(channel='chrome',args=['--no-sandbox'])
  p=b.new_page(viewport={'width':360,'height':780});p.on('pageerror',lambda e:print(e))
- p.goto('file://'+os.path.abspath('studio/src/main/assets/index.html'))
+ p.on('console',lambda v:print(v.text))
+ p.goto('http://127.0.0.1:%d/studio/src/main/assets/index.html'%server.server_port)
  p.get_by_text('＋ Proyek baru').click(timeout=5000)
  p.locator('#name').fill('Coba')
  p.get_by_text('Buka desainer').click()
  p.locator('#caption').fill('Tambahan')
  p.get_by_text('＋ Judul').click()
+ p.wait_for_timeout(500)
+ print(p.eval_on_selector('#preview','f=>[f.hidden,f.offsetHeight,f.srcdoc]'),p.frames[-1].evaluate('document.body.innerText'))
  p.frame_locator('#preview').get_by_text('Tambahan').wait_for(timeout=3000)
  p.locator('#tabs button').nth(3).click()
  p.frame_locator('#preview').get_by_text('Coba').click()

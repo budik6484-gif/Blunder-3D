@@ -1,0 +1,16 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Rakit Market — Portal developer</title><link rel=stylesheet href=/style.css>
+<header><a class=brand href="/"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#614be8"/><path fill="white" d="M10 23L32 10L54 23L32 36Z M10 31L32 44L54 31V40L32 53L10 40Z"/></svg>Rakit Market</a><a href="/">Katalog ↗</a></header>
+<main class=narrow><small>PORTAL DEVELOPER</small><h1>Rilis aplikasi</h1>
+<p>Unggah APK bertanda tangan dan bagikan tautannya. Untuk update, pakai kunci publikasi yang sama dan naikkan kode versi.</p>
+<details class=box open><summary>Kelola rilis di perangkat ini</summary><div id=owned></div></details>
+<form id=form><label>Nama aplikasi<input required id=name maxlength=64></label><label>Nama developer<input required id=dev maxlength=64></label>
+<div class=row><label>Versi<input required id=version maxlength=24 placeholder=1.0.0></label><label>Kode versi<input required id=number type=number min=1 max=2147483647 value=1></label></div>
+<label>Deskripsi<textarea id=description rows=3 maxlength=800></textarea></label>
+<label>Ikon aplikasi<input type=file id=icon accept="image/*"></label>
+<label>APK hingga 64 MB<input id=apk type=file accept=".apk,application/vnd.android.package-archive" required></label>
+<label>Kunci publikasi rahasia<input id=secret type=password required pattern="[a-f0-9]{48}" autocomplete=off></label>
+<button type=button class=soft id=copy>Salin kunci</button> <button type=button class=soft id=fresh>Kunci baru</button>
+<p>Simpan kunci ini untuk update. Siapa pun yang memilikinya bisa mengganti APK di halamanmu. Jangan bagikan bersama tautan unduhan.</p>
+<label><input style="width:auto" type=checkbox required> Saya berhak membagikan aplikasi ini secara publik.</label><br>
+<button id=go>Publikasikan APK ↑</button><output id=message></output></form></main>
+<script src=/upload.js></script><script src=/developer.js></script>
