@@ -31,14 +31,14 @@ function change(s){historyCode.push($('src').value);$('src').value=s;save();$('p
 function undo(){if(!historyCode.length)return info('Belum ada perubahan visual atau AI');$('src').value=historyCode.pop();save();$('preview').srcdoc=p.code}
 for(let [tag,label] of Object.entries({h2:'Judul',p:'Teks',button:'Tombol',input:'Input',hr:'Garis'})){
 let b=document.createElement('button');b.textContent='＋ '+label;b.onclick=()=>{let el=document.createElement(tag),t=$('caption').value||label;if(tag==='input')el.placeholder=t;else el.textContent=t
-if(tag==='button'){el.style.background=$('tint').value;el.setAttribute('onclick',"this.textContent='Berhasil!'")}else el.style.color=$('tint').value
+if(tag==='button'){el.style.background=$('tint').value;el.setAttribute('onclick',({text:'this.textContent='+JSON.stringify($('response').value||'Berhasil!'),count:'this.textContent=this.dataset.n=Number(this.dataset.n||0)+1',tint:'document.body.style.background='+JSON.stringify($('tint').value),toggle:'if(this.previousElementSibling)this.previousElementSibling.hidden=!this.previousElementSibling.hidden'})[$('action').value])}else el.style.color=$('tint').value
 let s=$('src').value,idx=s.toLowerCase().lastIndexOf('</body>');if(idx<0)idx=s.length;change(s.slice(0,idx)+el.outerHTML+'\n'+s.slice(idx));$('caption').value=''};$('tools').append(b)}
 $('src').oninput=()=>{clearTimeout(delay);delay=setTimeout(()=>{if(p){save();if(!$('preview').hidden)$('preview').srcdoc=p.code}},300)}
 $('pick').onchange=async e=>{let a=p,im=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(im,0,0,192,192);if(p===a){$('icon').src=c.toDataURL();save()}}
 $('restore').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!/^[a-f0-9]{24}$/.test(a.id)||!a.icon.startsWith('data:image/png;base64,')||typeof a.code!=='string'||projects.some(x=>x.id===a.id))throw Error();edit(a)}catch{info('Proyek tidak valid atau sudah ada')}}
 function send(fmt){save();if(!window.Rakit)return info('Gunakan APK Studio dengan Android System WebView terbaru')
 if(!/^[ -~]{1,32}$/.test(p.name)||!/^[-.a-zA-Z0-9]{1,20}$/.test(p.version)||!/^\d{1,7}$/.test(p.number)||+p.number<1)return info('Gunakan nama Latin dasar, versi tanpa spasi, kode 1–9999999')
-info('Membuat '+fmt+'…');Rakit.postMessage(JSON.stringify({...p,fmt}))}
+info('Membuat '+fmt+'…');Rakit.postMessage(JSON.stringify({...p,fmt,url:$('publish').href}))}
 async function ask(b){save();let current=p;if(!$('key').value||!$('promptAI').value)return info('Isi kunci dan instruksi')
 b.disabled=true;b.textContent='Menulis kode…'
 try{let r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('key').value.trim()},body:JSON.stringify({model:'meta/muse-ember',messages:[{role:'system',content:'Edit this single page mobile app. Return only complete standalone HTML with inline CSS and JS. No markdown.'},{role:'user',content:$('promptAI').value+'\n'+p.code}]})}),j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);if(current===p){$('suggestion').value=j.choices[0].message.content.replace(/^`{3}(html)?|`{3}$/gi,'');$('proposal').hidden=false}}catch(e){info(e.message)}finally{b.disabled=false;b.textContent='Buat perubahan'}}

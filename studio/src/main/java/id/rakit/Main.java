@@ -19,6 +19,7 @@ public class Main extends Activity {
  WebView w;File pending;ValueCallback<Uri[]> image;
  static final String ORIGIN="https://appassets.androidplatform.net";
  public void onCreate(Bundle b){
+ if((getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0)WebView.setWebContentsDebuggingEnabled(true);
  super.onCreate(b);w=new WebView(this);w.setBackgroundColor(0xff101120);setContentView(w);
  w.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
  WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
@@ -40,7 +41,7 @@ public class Main extends Activity {
  void note(String t){runOnUiThread(()->w.evaluateJavascript("info("+JSONObject.quote(t)+")",null));}
  synchronized void export(JSONObject p)throws Exception{
  String fmt=p.getString("fmt"),id=p.getString("id");boolean install=fmt.equals("install");
- if(install)fmt="apk";if(!fmt.matches("apk|zip|aab")||!id.matches("[a-f0-9]{24}"))throw new IOException("Format salah");
+ boolean publish=fmt.equals("publish");if(install||publish)fmt="apk";if(!fmt.matches("apk|zip|aab")||!id.matches("[a-f0-9]{24}"))throw new IOException("Format salah");
  File dir=new File(getCacheDir(),"out");dir.mkdirs();
  File f=new File(dir,p.getString("name").replaceAll("[^a-zA-Z0-9_-]","_")+"-"+id.substring(0,6)+"."+fmt);
  byte[] html=p.getString("code").getBytes("UTF-8"),png=android.util.Base64.decode(p.getString("icon").split(",")[1],0);
@@ -54,7 +55,8 @@ public class Main extends Activity {
  Pack.build(getAssets().open("base."+fmt),new File(dir,"work.tmp"),f,fmt.equals("aab"),id,p.getString("name"),p.getString("version"),p.getInt("number"),html,png,(PrivateKey)k.getKey(id,null),(X509Certificate)k.getCertificate(id));
  }
  runOnUiThread(()->{try{
- if(install){startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(this,"id.rakit.studio.files",f),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}
+ if(publish){startActivity(new Intent(this,Portal.class).putExtra("apk",f.getName()).putExtra("url",p.optString("url")).putExtra("icon",p.optString("icon")));}
+ else if(install){startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(this,"id.rakit.studio.files",f),"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}
  else {pending=f;startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE,f.getName()),1);}
  note("Build berhasil • "+f.getName());}catch(Exception e){note(e.toString());}});
  }

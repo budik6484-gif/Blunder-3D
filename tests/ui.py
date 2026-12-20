@@ -13,7 +13,8 @@ with sync_playwright() as w:
  p.locator('#caption').fill('Tambahan')
  p.get_by_text('＋ Judul').click()
  frame=p.frames[-1]
- frame.wait_for_function("document.querySelector('h2')?.innerText==='Tambahan' && document.querySelector('h2').offsetHeight>0")
+ p.wait_for_timeout(600)
+ assert frame.evaluate("document.querySelector('h2')?.innerText==='Tambahan' && document.querySelector('h2').offsetHeight>0")
  p.locator('#tabs button').nth(3).click()
  p.wait_for_timeout(500)
  frame=p.frames[-1]

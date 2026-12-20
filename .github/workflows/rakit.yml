@@ -38,7 +38,7 @@ jobs:
           bash tests/check.sh
       - name: Test mobile interactions
         run: |
-          pip install playwright
+          pip install playwright websocket-client
           python tests/ui.py
       - uses: actions/upload-artifact@v4
         with:
