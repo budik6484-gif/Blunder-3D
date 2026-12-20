@@ -14,25 +14,8 @@ async function all(prefix){
 async function read(path){let b=await get(path,{...opt,useCache:false});if(!b)return null;return new Response(b.stream).json()}
 async function write(path,data,overwrite=false){return put(root+path,JSON.stringify(data),{...opt,addRandomSuffix:false,contentType:'application/json',allowOverwrite:overwrite})}
 const studioID='000000000001'
-const repo='budik6484-gif/Blunder-3D'
-let studio,checked=0
-async function featured(){
- if(Date.now()-checked<120000)return studio
- try{
- const r=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=50',{headers:{'User-Agent':'Rakit-Market'},signal:AbortSignal.timeout(4500)})
- if(!r.ok)return studio
- const releases=await r.json()
- for(const rel of releases){
- if(!/^rakit-[0-9]+-[0-9]+$/.test(rel.tag_name)||rel.draft)continue
- const file=rel.assets.find(a=>a.name==='Rakit-Studio.apk')
- if(!file)continue
- const number=+rel.tag_name.split('-')[1]
- studio={id:studioID,name:'Rakit Studio',dev:'Rakit',version:'1.0.0 · build '+number,number,description:'Editor Android 9+ untuk membuat aplikasi HTML, CSS, dan JavaScript. Versi uji dari GitHub Actions.',size:file.size,sha256:file.digest?.replace('sha256:','')||'Lihat GitHub Releases',date:Date.parse(rel.published_at),path:'https://github.com/'+repo+'/releases/download/'+rel.tag_name+'/Rakit-Studio.apk'}
- break
- }
- checked=Date.now()
- }catch{}
- return studio
+function featured(){
+ return {id:studioID,name:'Rakit Studio',dev:'Rakit',version:'1.0.0 · build 9',number:9,description:'Editor Android 9+ untuk membuat aplikasi HTML, CSS, dan JavaScript. Versi uji dari GitHub Actions.',size:5690565,sha256:'107145db266b63c6b4c89a7665d4c9513df294620623ca06275a62666964faa0',date:Date.parse('2026-12-20T10:00:00Z'),path:'/Rakit-Studio.apk'}
 }
 async function catalog(id){
  let paths=await all('releases/'+id),latest={}

@@ -2,6 +2,7 @@ name: Rakit Studio
 on:
   push:
     branches: [rakit/mobile-studio]
+    paths: ["studio/**", "shell/**", "tests/ui.py","tests/Smoke.java","tests/device.sh","tests/cdp.py", "*.gradle", "gradle.properties"]
   workflow_dispatch:
 permissions:
   contents: read

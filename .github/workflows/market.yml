@@ -1,0 +1,19 @@
+name: Verify Rakit Market
+on:
+  push:
+    branches: [rakit/mobile-studio]
+    paths: ["web/**"]
+permissions:
+  contents: read
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/market.cjs
+      - run: |
+          curl --retry 3 -fsSL https://rakit-market.vercel.app/Rakit-Studio.apk -o studio.apk
+          curl --retry 3 -fsSL 'https://rakit-market.vercel.app/api/market?id=000000000001' | jq -r '.[0].sha256 + "  studio.apk"' | sha256sum -c
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify studio.apk
+          pip install playwright
+          python web/check.py
