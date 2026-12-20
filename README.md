@@ -1,5 +1,7 @@
 # Blunder 3D
 
+> **[Luma Launcher](launcher/README.md)** adalah aplikasi beranda Android terpisah di repo ini. Lihat panduan instalasi, tampilan, dan cara kembali ke launcher bawaan.
+
 Editor objek 3D dan animasi sederhana untuk Android 11+ dengan WebView terbaru dan WebGL 2. Rust menghitung transformasi dan interpolasi melalui WebAssembly. Three.js menggambar adegan. Aplikasi bekerja offline tanpa akun. Format proyek JSON khusus aplikasi, belum mendukung berkas Blender atau ekspor video.
 
 ## Memulai

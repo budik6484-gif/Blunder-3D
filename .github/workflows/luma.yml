@@ -1,0 +1,88 @@
+name: Luma APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'launcher/**'
+      - 'settings.gradle'
+      - '.github/workflows/luma.yml'
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :launcher:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Luma-dev-Android-11
+          path: launcher/build/outputs/apk/debug/launcher-debug.apk
+          if-no-files-found: error
+      - run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+          python launcher/test_ui.py
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb653ecbb11ef459063cff614b9971d762409de5
+          persist-credentials: false
+      - name: Test signed upgrade from 1.1 to 2.0 on Android 15
+        shell: bash
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "$image" "emulator"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name luma --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/luma.avd"
+          ls -la "$ANDROID_AVD_HOME"
+          emulator -list-avds
+          adb start-server
+          emulator -avd luma -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot > "$RUNNER_TEMP/boot.log" 2>&1 &
+          pid=$!
+          trap 'tail -60 "$RUNNER_TEMP/boot.log"; adb emu kill || true' EXIT
+          sleep 6
+          kill -0 "$pid"
+          timeout 180 adb wait-for-device
+          for i in {1..90}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          for version in 2 3; do
+            adb install -r "Luma-$version.apk"
+            adb shell dumpsys package studio.luma | grep "versionCode=$version "
+            adb shell am start -W -n studio.luma/.HomeActivity
+            sleep 8
+            adb shell uiautomator dump /sdcard/luma.xml
+            adb exec-out cat /sdcard/luma.xml > "$RUNNER_TEMP/ui-$version.xml"
+            adb exec-out screencap -p > "$RUNNER_TEMP/luma-$version.png"
+            adb logcat -b crash -d
+            adb logcat -d | grep -E 'chromium.*CONSOLE|FATAL EXCEPTION' | tail -10 || true
+            head -c 1800 "$RUNNER_TEMP/ui-$version.xml"
+            grep -q 'Cari aplikasi' "$RUNNER_TEMP/ui-$version.xml"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Luma-emulator
+          path: |
+            ${{ runner.temp }}/luma-*.png
+            ${{ runner.temp }}/ui-*.xml
+            ${{ runner.temp }}/boot.log
