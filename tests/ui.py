@@ -15,6 +15,7 @@ with sync_playwright() as w:
  p.locator('#preview').evaluate("e=>e.scrollIntoView({block:'center'})")
  frame=p.frames[-1]
  p.wait_for_timeout(600)
+ print(frame.evaluate("[location.href,innerWidth,innerHeight,document.readyState,document.visibilityState,getComputedStyle(document.documentElement).display,getComputedStyle(document.body).display,getComputedStyle(document.body).visibility,document.head.innerHTML,document.documentElement.outerHTML.slice(0,500)]"))
  print(frame.evaluate("document.body.outerHTML"),frame.evaluate("document.body.getBoundingClientRect().toJSON()"),p.locator("#preview").bounding_box())
  assert frame.evaluate("document.querySelector('h2')?.innerText==='Tambahan' && document.querySelector('h2').offsetHeight>0")
  p.locator('#tabs button').nth(3).click()
