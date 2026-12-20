@@ -36,10 +36,7 @@ jobs:
           cp studio/build/outputs/apk/debug/*.apk Rakit-Studio.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Rakit-Studio.apk
           bash tests/check.sh
-      - name: Test mobile interactions
-        run: |
-          pip install playwright websocket-client
-          python tests/ui.py
+      - run: pip install websocket-client
       - uses: actions/upload-artifact@v4
         with:
           name: Rakit-Studio
@@ -63,3 +60,13 @@ jobs:
           api-level: 33
           arch: x86_64
           script: bash tests/device.sh
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install playwright
+          python tests/ui.py
+          node tests/market.cjs

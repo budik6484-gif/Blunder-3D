@@ -12,14 +12,18 @@ with sync_playwright() as w:
  p.get_by_text('Buka desainer').click()
  p.locator('#caption').fill('Tambahan')
  p.get_by_text('＋ Judul').click()
+ p.locator('#preview').evaluate("e=>e.scrollIntoView({block:'center'})")
  frame=p.frames[-1]
  p.wait_for_timeout(600)
+ print(frame.evaluate("document.body.outerHTML"),frame.evaluate("document.body.getBoundingClientRect().toJSON()"),p.locator("#preview").bounding_box())
  assert frame.evaluate("document.querySelector('h2')?.innerText==='Tambahan' && document.querySelector('h2').offsetHeight>0")
  p.locator('#tabs button').nth(3).click()
  p.wait_for_timeout(500)
+ p.locator('#preview').evaluate("e=>e.scrollIntoView({block:'center'})")
  frame=p.frames[-1]
  pos=frame.evaluate("()=>{let b=document.querySelector('button').getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}")
  box=p.locator('#preview').bounding_box()
+ print(box,pos)
  p.mouse.click(box['x']+pos[0],box['y']+pos[1])
  assert frame.evaluate("document.getElementById('status').innerText")=='Berhasil!'
  p.reload()
