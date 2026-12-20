@@ -42,7 +42,7 @@ jobs:
           echo no | avdmanager create avd --force --name rakit --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/rakit.avd"
           adb start-server
           emulator -avd rakit -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot > "$RUNNER_TEMP/boot.log" 2>&1 &
-          trap 'adb logcat -b crash -d; adb logcat -d | grep -E "CONSOLE|RakitError" | tail -25 || true; adb emu kill || true' EXIT
+          trap 'adb logcat -b crash -d; adb logcat -d | grep -E "CONSOLE|RakitError|RakitEvent" | tail -25 || true; adb emu kill || true' EXIT
           timeout 180 adb wait-for-device
           for i in {1..90}; do
             if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi

@@ -38,10 +38,12 @@ public class Studio extends Activity {
         web=new WebView(this);
         getWindow().setDecorFitsSystemWindows(false);
         web.setBackgroundColor(0xff101219);
-        web.setOnApplyWindowInsetsListener((v,i)->{
+        android.widget.FrameLayout container=new android.widget.FrameLayout(this);
+        container.addView(web);
+        container.setOnApplyWindowInsetsListener((v,i)->{
             Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
             v.setPadding(b.left,b.top,b.right,b.bottom);
-            return i;
+            return WindowInsets.CONSUMED;
         });
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
@@ -72,7 +74,7 @@ public class Studio extends Activity {
                 send("ready",prefs.contains("key")?"yes":"no");
             }
         });
-        setContentView(web);
+        setContentView(container);
         web.loadUrl(ORIGIN+"/index.html");
         for(File f:getCacheDir().listFiles()) if(f.getName().matches("[0-9a-f-]{36}[.](apk|zip|aab)") && f.lastModified()<System.currentTimeMillis()-86400000L) f.delete();
     }
@@ -88,6 +90,7 @@ public class Studio extends Activity {
     }
     void handle(JSONObject cmd) throws Exception {
         String type=cmd.getString("type");
+        if((getApplicationInfo().flags & 2)!=0)android.util.Log.d("RakitEvent",type);
         switch(type){
             case "icon": startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),2); break;
             case "store": case "publish":

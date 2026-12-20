@@ -40,9 +40,11 @@ for mode in ['apk','aab','zip']:
     else:
         tap('Ekspor')
         tap('Android App Bundle' if mode=='aab' else 'ZIP sumber')
-    time.sleep(5)
+    time.sleep(1.6)
     capture(mode)
+    time.sleep(5)
     files=shell('run-as','id.rakit.studio','ls','cache').splitlines()
+    print(mode,files,flush=True)
     target=next(name for name in files if name.endswith('.'+mode) and not name.startswith('unsigned'))
     raw=adb('exec-out','run-as','id.rakit.studio','cat','cache/'+target)
     assert raw[:2]==b'PK'

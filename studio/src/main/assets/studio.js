@@ -30,7 +30,7 @@ function send(type,data={}){
  port.postMessage(JSON.stringify({type,...data}))
 }
 window.addEventListener('message',e=>{
- if(port||e.source||e.data!=='studio'||!e.ports.length)return
+ if(port||(e.source&&e.source!==window)||e.data!=='studio'||!e.ports.length)return
  port=e.ports[0]
  port.onmessage=event=>{
    const [name,value]=JSON.parse(event.data)
@@ -101,7 +101,7 @@ function meta(source,create){
 all('[data-template]').forEach(b=>b.onclick=()=>meta(make(b.dataset.template),true))
 $('#meta').onclick=()=>meta(project,false)
 $('#settings').onclick=()=>{
- modal('Rakit Studio','<p>Versi 1.0 · Fahri</p><button id="keySetup" class="choice">'+icon('key')+' API key OpenRouter</button><button class="choice" id="catalog">'+icon('shop')+' Rakit Market</button><p>Proyek dan kunci penandatangan disimpan di perangkat ini. Menghapus data Studio bisa membuat versi berikutnya tidak dapat memperbarui APK lama.</p>')
+ modal('Rakit Studio','<p>Versi 1.1 · Fahri</p><button id="keySetup" class="choice">'+icon('key')+' API key OpenRouter</button><button class="choice" id="catalog">'+icon('shop')+' Rakit Market</button><p>Proyek dan kunci penandatangan disimpan di perangkat ini. Menghapus data Studio bisa membuat versi berikutnya tidak dapat memperbarui APK lama.</p>')
  $('#keySetup').onclick=()=>send('key');$('#catalog').onclick=()=>send('store')
 }
 function openProject(p){

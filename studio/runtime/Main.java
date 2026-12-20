@@ -9,10 +9,12 @@ public final class Main extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setOnApplyWindowInsetsListener((v,i)->{
+        android.widget.FrameLayout container=new android.widget.FrameLayout(this);
+        container.addView(web);
+        container.setOnApplyWindowInsetsListener((v,i)->{
             android.graphics.Insets b = i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
             v.setPadding(b.left,b.top,b.right,b.bottom);
-            return i;
+            return WindowInsets.CONSUMED;
         });
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -24,7 +26,7 @@ public final class Main extends Activity {
                 return !"https".equals(req.getUrl().getScheme()) && !"about".equals(req.getUrl().getScheme());
             }
         });
-        setContentView(web);
+        setContentView(container);
         web.loadUrl("file:///android_asset/index.html");
     }
     public void onBackPressed() {
