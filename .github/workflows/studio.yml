@@ -25,7 +25,7 @@ jobs:
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
           export PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar" BUNDLETOOL="$PWD/bundletool.jar"
           bash studio/runtime/prepare.sh
-          gradle :studio:assembleDebug
+          gradle :studio:assembleDebug :studio:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
           name: Rakit-Studio-debug
@@ -51,13 +51,9 @@ jobs:
           adb shell input keyevent 82
           sleep 12
           adb install studio/build/outputs/apk/debug/studio-debug.apk
+          adb install studio/build/outputs/apk/androidTest/debug/studio-debug-androidTest.apk
           python studio/runtime/smoke.py
           apksigner verify generated.apk
           java -jar bundletool.jar validate --bundle=generated.aab
           jarsigner -verify generated.aab
           unzip -t generated.zip
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Rakit-screens
-          path: '*.png'
