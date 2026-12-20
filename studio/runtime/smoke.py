@@ -26,7 +26,7 @@ def tap(text,retries=3):
 
 def launch():
     shell('am','force-stop','id.rakit.studio')
-    shell('am','start','-W','-n','id.rakit.studio/.Studio')
+    shell('am','start','-f','0x10008000','-W','-n','id.rakit.studio/.Studio')
     time.sleep(4)
     capture('workspace')
     tap('Penghitung')
@@ -49,4 +49,7 @@ for mode in ['apk','aab','zip']:
     raw=adb('exec-out','run-as','id.rakit.studio','cat','cache/'+target)
     assert raw[:2]==b'PK'
     open('generated.'+mode,'wb').write(raw)
+    shell('input','keyevent','4')
+    time.sleep(2)
+    shell('input','keyevent','3')
 adb('install','-r','generated.apk')

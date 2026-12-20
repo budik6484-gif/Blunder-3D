@@ -1,5 +1,7 @@
 # Blunder 3D
 
+> [Rakit Studio](studio/README.md) · [Unduh APK](https://rakit-market.vercel.app/app/827FC82D78) · [Rakit Market](market/README.md)
+
 Editor objek 3D dan animasi sederhana untuk Android 11+ dengan WebView terbaru dan WebGL 2. Rust menghitung transformasi dan interpolasi melalui WebAssembly. Three.js menggambar adegan. Aplikasi bekerja offline tanpa akun. Format proyek JSON khusus aplikasi, belum mendukung berkas Blender atau ekspor video.
 
 ## Memulai
