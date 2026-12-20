@@ -8,16 +8,21 @@ def shell(*args):
 def capture(name):
     with open(name+'.png','wb') as image:
         image.write(adb('exec-out','screencap','-p'))
-def tap(text):
+def tap(text,retries=3):
     time.sleep(2)
     shell('uiautomator','dump','/sdcard/view.xml')
     xml = shell('cat','/sdcard/view.xml')
-    for node in ET.fromstring(xml).iter('node'):
+    if "Pixel Launcher isn" in xml and retries:
+        shell('input','keyevent','4')
+        time.sleep(4)
+        return tap(text,retries-1)
+    for node in reversed(list(ET.fromstring(xml).iter('node'))):
         if any(text in node.get(key,'') for key in ('text','content-desc')):
             x,y,a,b = map(int,re.findall(r'\d+',node.get('bounds')))
             shell('input','tap',str((x+a)//2),str((y+b)//2))
             return
-    raise AssertionError(xml[:4500])
+    if retries: return tap(text,retries-1)
+    raise AssertionError(re.findall('(?:text|content-desc)="([^"]+)"',xml))
 
 def launch():
     shell('am','force-stop','id.rakit.studio')

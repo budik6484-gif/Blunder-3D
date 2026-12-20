@@ -82,7 +82,7 @@ public class Studio extends Activity {
         });
     }
     void failure(Exception e){
-        android.util.Log.e("RakitError",e.getClass().getName());
+        if ((getApplicationInfo().flags & 2)!=0) android.util.Log.e("RakitError",e.getClass().getName(),e);
         String message=e.getMessage();
         send("error",message==null?e.getClass().getSimpleName():message);
     }

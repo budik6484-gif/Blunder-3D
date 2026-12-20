@@ -49,6 +49,7 @@ jobs:
             sleep 2
           done
           adb shell input keyevent 82
+          sleep 12
           adb install studio/build/outputs/apk/debug/studio-debug.apk
           python studio/runtime/smoke.py
           apksigner verify generated.apk
