@@ -1,0 +1,59 @@
+name: Rakit Studio
+on:
+  workflow_dispatch:
+  push:
+    paths: ['studio/**','.github/workflows/studio.yml']
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Android runtime and IDE
+        run: |
+          curl -fsSL https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o bundletool.jar
+          echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  bundletool.jar" | sha256sum -c -
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          export PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar" BUNDLETOOL="$PWD/bundletool.jar"
+          bash studio/runtime/prepare.sh
+          gradle :studio:assembleDebug :studio:assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rakit-Studio-debug
+          path: studio/build/outputs/apk/debug/studio-debug.apk
+      - name: Test local exports on Android 15
+        shell: bash
+        run: |
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "$image" "emulator"
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_EMULATOR_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name rakit --package "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/rakit.avd"
+          adb start-server
+          emulator -avd rakit -no-window -no-audio -no-boot-anim -gpu swiftshader -no-snapshot > "$RUNNER_TEMP/boot.log" 2>&1 &
+          trap 'adb logcat -b crash -d; adb logcat -d | grep -E "CONSOLE|RakitError|RakitEvent" | tail -25 || true; adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          for i in {1..90}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then break; fi
+            sleep 2
+          done
+          adb shell input keyevent 82
+          sleep 12
+          adb install studio/build/outputs/apk/debug/studio-debug.apk
+          adb install studio/build/outputs/apk/androidTest/debug/studio-debug-androidTest.apk
+          python studio/runtime/smoke.py
+          apksigner verify generated.apk
+          java -jar bundletool.jar validate --bundle=generated.aab
+          jarsigner -verify generated.aab
+          unzip -t generated.zip

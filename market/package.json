@@ -1,0 +1,1 @@
+{"name":"rakit-market","private":true,"type":"module","dependencies":{"@devicefarmer/adbkit-apkreader":"^4.0.0","@vercel/blob":"^3.0.0","yauzl":"^3.4.0"}}

@@ -5,3 +5,4 @@ build/
 app/src/main/assets/
 dist/
 *.apk
+studio/src/main/assets/*.bin

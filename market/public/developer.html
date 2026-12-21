@@ -1,0 +1,22 @@
+<!doctype html><html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portal Pengembang · Rakit Market</title>
+<link rel="stylesheet" href="/style.css"><script src="/market.js" defer></script></head>
+<body><header></header><main id="developer">
+<div class="line"><div><div class="tag">RAKIT MARKET</div><h1>Portal pengembang</h1></div><button id="manage" class="flat"><i data-icon="key"></i>Kunci saya</button></div>
+<div id="keyInfo" hidden class="card">
+<h3>Kunci pengembang pribadi</h3><p>Kunci ini dibuat di peramban Anda. Simpan secara privat sebelum mengunggah. Kunci yang sama diperlukan untuk mengelola pembaruan di perangkat lain.</p>
+<div class="line"><button id="copyKey">Salin kunci</button><button class="flat" id="restore">Gunakan kunci lain</button></div>
+</div>
+<div class="columns">
+<form id="publish" class="card">
+<h2>Terbitkan APK</h2><p>Gunakan APK bertanda tangan hingga 24 MiB. ID paket dan versi akan dibaca dari APK.</p>
+<label class="drop"><i data-icon="upload"></i><b id="filename">Pilih berkas APK</b><input type="file" accept=".apk,application/vnd.android.package-archive" id="file" required></label>
+<label>Nama aplikasi<input id="name" required maxlength="60" placeholder="Contoh: Rakit Studio"></label>
+<label>Nama pengembang<input id="author" required maxlength="50" placeholder="Nama publik"></label>
+<label>Deskripsi<textarea id="description" required maxlength="1000" placeholder="Ceritakan kegunaan aplikasi ini…"></textarea></label>
+<label class="check"><input type="checkbox" required>Saya berhak membagikan APK ini dan sudah menyimpan kunci pengembang saya.</label>
+<button class="wide" id="upload"><i data-icon="upload"></i>Terbitkan aplikasi</button>
+<div id="progress" role="status"></div>
+</form>
+<section><h2>Aplikasi saya</h2><p>Pilih aplikasi untuk melihat ulasan atau mengunggah versi baru. Pertahankan ID paket dan kunci penandatangan, lalu naikkan kode versi.</p><div id="owned"></div></section>
+</div></main><footer></footer><div id="toast" hidden></div></body></html>

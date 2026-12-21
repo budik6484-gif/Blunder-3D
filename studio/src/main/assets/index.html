@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Rakit Studio</title><link rel="stylesheet" href="ui.css"><script defer src="studio.js"></script>
+</head>
+<body>
+<div id="splash"><div class="orb"><i data-i="logo"></i></div><b>Rakit<span> Studio</span></b><div class="progress"></div></div>
+<main id="home">
+<header><i data-i="logo"></i><b>Rakit<span> Studio</span></b><button data-send="store" aria-label="Rakit Market"><i data-i="shop"></i></button><button id="settings" aria-label="Pengaturan"><i data-i="gear"></i></button></header>
+<div class="hero">
+  <div class="art"><div></div><div></div><div><i data-i="code"></i></div></div>
+  <small>RUANG KERJA</small><h1>Mulai dari<br>sebuah ide.</h1>
+  <button class="primary" data-template="blank"><i data-i="plus"></i>Proyek baru</button>
+</div>
+<h2>Mulai dari templat</h2>
+<div class="templates">
+  <button data-template="counter"><div class="drawing counter"><strong>24</strong><i data-i="plus"></i></div>Penghitung</button>
+  <button data-template="profile"><div class="drawing profile"><i data-i="person"></i><em></em></div>Profil</button>
+  <button data-template="notes"><div class="drawing notes"><em></em><em></em><em></em></div>Catatan</button>
+</div>
+<h2>Proyek saya <span id="count"></span></h2>
+<div id="projects"></div>
+<button class="market" data-send="publish"><i data-i="upload"></i><span>Terbitkan di Rakit Market<small>Kelola APK dan baca ulasan</small></span><i data-i="next"></i></button>
+</main>
+<main id="editor" hidden>
+<header><button id="exit" aria-label="Kembali"><i data-i="back"></i></button><button id="meta"></button><button aria-label="Simpan" id="save"><i data-i="save"></i></button><button aria-label="Jalankan APK" id="run"><i data-i="play"></i></button></header>
+<nav id="tabs"><button data-tab="design"><i data-i="grid"></i>Visual</button><button data-tab="code"><i data-i="code"></i>Kode</button><button data-tab="preview"><i data-i="eye"></i>Live</button><button data-tab="agent"><i data-i="spark"></i>AI</button></nav>
+<div id="stage">
+<div id="design"><div id="blocks"></div><button id="add"><i data-i="plus"></i>Tambah blok</button></div>
+<div id="code" hidden>
+<div id="files"><button data-file="html">HTML</button><button data-file="css">CSS</button><button data-file="js">JS</button><button id="split" aria-label="Pratinjau langsung"><i data-i="eye"></i></button></div>
+<div id="source"><pre></pre><textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Kode sumber"></textarea></div>
+</div>
+<div id="agent" hidden>
+<div class="agent-title"><i data-i="spark"></i><b>Muse Ember</b><button data-send="key" aria-label="API key"><i data-i="key"></i></button></div>
+<p id="aiStatus"></p><textarea id="prompt" placeholder="Contoh: Tambahkan pengingat minum air dengan target 8 gelas." maxlength="3000"></textarea>
+<button class="primary full" id="ask">Buat perubahan<i data-i="spark"></i></button>
+<div id="proposal" hidden><p id="summary"></p><pre id="proposedCode"></pre><button class="primary full" id="apply">Terapkan kode</button></div>
+</div>
+<div id="live"><iframe title="Pratinjau aplikasi" sandbox="allow-scripts"></iframe></div>
+</div>
+<footer><button id="undo"><i data-i="undo"></i>Urungkan</button><button class="primary" id="export"><i data-i="download"></i>Ekspor</button></footer>
+</main>
+<div id="shade" hidden><aside role="dialog" aria-modal="true"><header><h2></h2><button aria-label="Tutup" id="close"><i data-i="close"></i></button></header><div id="body"></div></aside></div>
+<div id="toast" hidden role="status"></div>
+</body></html>
